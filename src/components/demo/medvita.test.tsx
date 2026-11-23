@@ -124,4 +124,26 @@ describe("live MedVita prototype controls", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
+
+  it("opens observation editing in an opaque dialog and saves edited details", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    await user.click(within(navigation).getByRole("button", { name: "Analytics & Reports" }));
+    await user.click((await screen.findAllByRole("button", { name: "Edit Blood pressure" }))[0]);
+
+    const dialog = await screen.findByRole("dialog", { name: "Edit observation" });
+    expect(dialog.classList.contains("demo-dialog")).toBe(true);
+    expect(dialog.querySelector(".form-grid")).toBeTruthy();
+    await user.clear(within(dialog).getByLabelText("Value or observation *"));
+    await user.type(within(dialog).getByLabelText("Value or observation *"), "128/80");
+    await user.click(within(dialog).getByRole("button", { name: "Save record" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => {
+      const saved = JSON.parse(window.localStorage.getItem("medvita-frontend-demo-v1") ?? "{}");
+      expect(saved.entries.some((entry: { title: string; value: string }) => entry.title === "Blood pressure" && entry.value === "128/80")).toBe(true);
+    });
+  });
 });
