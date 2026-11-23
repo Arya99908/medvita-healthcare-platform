@@ -475,13 +475,14 @@ export default function Medvita() {
       document.documentElement.style.colorScheme = previousColorScheme;
     };
   }, []);
+  const theme = data?.settings?.theme;
   useEffect(() => {
-    if (!data) return;
-    const isDark = data.settings.theme === "Dark";
+    if (!theme) return;
+    const isDark = theme === "Dark";
     document.documentElement.classList.toggle("dark", isDark);
     document.body.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-  }, [data?.settings?.theme]);
+  }, [theme]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5500);
@@ -2146,7 +2147,8 @@ export default function Medvita() {
         <header className="topbar">
           <button
             className="mobile-menu icon-button"
-            aria-label="Open navigation"
+            aria-label={mobile ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             <Menu size={21} />
@@ -2444,7 +2446,7 @@ export default function Medvita() {
         >
           <p>
             This removes your local edits, uploads and reports and restores all
-            four fictional profiles.
+            six fictional profiles.
           </p>
           <div className="modal-actions">
             <button onClick={() => setModal("")}>Cancel</button>

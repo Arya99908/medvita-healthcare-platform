@@ -1,0 +1,127 @@
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Medvita from "./medvita";
+
+const destinations = [
+  "Overview",
+  "My Health Profile",
+  "Child Health",
+  "Adolescent Health",
+  "Adult Health",
+  "Elderly Care",
+  "Medical History",
+  "Medical Documents",
+  "Medications",
+  "AI Health Intelligence",
+  "Remedies & Wellness",
+  "Exercise",
+  "Food & Nutrition",
+  "Habits & Lifestyle",
+  "Medical Calendar",
+  "Caregiver Management",
+  "Doctor Dashboard",
+  "Hospital Records",
+  "Emergency Assistance",
+  "Analytics & Reports",
+  "Notifications",
+  "Settings",
+];
+
+describe("live MedVita prototype controls", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/");
+    window.scrollTo = vi.fn();
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes("max-width") ? false : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+  });
+  afterEach(() => cleanup());
+
+  it("opens every main navigation destination without rendering an error state", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    const navigation = await screen.findByRole("navigation", { name: "Main navigation" });
+
+    for (const destination of destinations) {
+      await user.click(within(navigation).getByRole("button", { name: destination }));
+      if (destination === "Overview") {
+        expect(await screen.findByRole("heading", { name: "Your health, at a glance" })).toBeTruthy();
+      } else {
+        expect(await screen.findByRole("heading", { name: destination, level: 1 })).toBeTruthy();
+      }
+      expect(screen.queryByRole("alert", { name: /could not be displayed/i })).toBeNull();
+    }
+  });
+
+  it("switches family profiles and responds to theme, chart-range, search, and emergency controls", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+
+    await user.click(screen.getByRole("button", { name: "Currently caring for Rajesh Sharma" }));
+    await user.click(within(screen.getByRole("listbox", { name: "Family members" })).getByRole("option", { name: /Aarav Sharma/ }));
+    expect(screen.getByRole("button", { name: "Currently caring for Aarav Sharma" })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Analytics & Reports" }));
+    const rangeTabs = screen.getByRole("tablist", { name: "Chart time range tabs" });
+    await user.click(within(rangeTabs).getByRole("tab", { name: "7D" }));
+    expect(within(rangeTabs).getByRole("tab", { name: "7D" }).getAttribute("aria-selected")).toBe("true");
+
+    const search = screen.getByRole("textbox", { name: "Search records and navigation" });
+    await user.type(search, "Medications");
+    await user.click(document.querySelector(".search-results button")!);
+    expect(await screen.findByRole("heading", { name: "Medications", level: 1 })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /CALL AMBULANCE/ }));
+    expect(await screen.findByRole("dialog", { name: "Emergency assistance" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Emergency assistance" })).toBeNull());
+  });
+
+  it("runs a guided journey and advances its next-stop control", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+    await user.click(screen.getByRole("button", { name: /Explore the guided demo/ }));
+    await user.click(screen.getAllByRole("button", { name: /Start guided demo/ })[0]);
+    expect(await screen.findByRole("heading", { name: "Child Health", level: 1 })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Next stop/ }));
+    expect(await screen.findByRole("heading", { name: "My Health Profile", level: 1 })).toBeTruthy();
+  });
+
+  it("opens and closes the mobile navigation with an accurate accessible state", async () => {
+    const user = userEvent.setup();
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      media: "(max-width: 700px)",
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+    const { container } = render(<Medvita />);
+    const openButton = await screen.findByRole("button", { name: "Open navigation" });
+    await user.click(openButton);
+    const toggle = container.querySelector<HTMLButtonElement>(".mobile-menu")!;
+    expect(toggle.getAttribute("aria-label")).toBe("Close navigation");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelector(".sidebar")?.classList.contains("open")).toBe(true);
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+});
