@@ -6,6 +6,8 @@ html { min-width:320px; scroll-behavior:smooth; }
 body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,"DM Sans",sans-serif; line-height:1.5; }
 button,input,select,textarea { font:inherit; }
 button { color:inherit; }
+.site-copyright-footer { width:100%; margin-top:28px; padding:16px clamp(16px,4vw,54px); border-top:1px solid #e5ece8; background:#fff; color:#71847e; }
+.site-copyright-footer p { max-width:1260px; margin:0 auto; text-align:center; font-size:calc(var(--font-scale)*.68rem); line-height:1.6; }
 select { cursor:pointer; color-scheme:light; }
 select option, select optgroup { background-color:#ffffff; color:#183c39; }
 .dark select, html.dark select, body.dark select { color-scheme:dark; background-color:#211628; color:#fdf2f8; }

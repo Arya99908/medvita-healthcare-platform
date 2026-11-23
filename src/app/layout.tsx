@@ -11,7 +11,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><DisplayPreferencesProvider><DisplayPreferencesControl />{children}</DisplayPreferencesProvider></body>
+      <body>
+        <DisplayPreferencesProvider>
+          <DisplayPreferencesControl />
+          {children}
+          <footer className="site-copyright-footer">
+            <p>
+              (© 2026 MedCipher. All Rights Reserved. Original software, source code,
+              design and documentation. Unauthorised reproduction or distribution
+              is prohibited. Created by Rahul Arya AV )
+            </p>
+          </footer>
+        </DisplayPreferencesProvider>
+      </body>
     </html>
   );
 }
