@@ -14,6 +14,7 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   Check,
+  ChevronDown,
   ChevronRight,
   ClipboardList,
   Download,
@@ -36,12 +37,15 @@ import {
   VenetianMask,
   Pill,
   Accessibility,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import {
   type DemoData,
   type Entry,
+  type Patient,
   isChildProfile,
   isTeenProfile,
   seed,
@@ -215,6 +219,145 @@ const journeys = [
     ],
   },
 ];
+
+function PatientProfileDropdown({
+  currentPatient,
+  patients,
+  onSelect,
+}: {
+  currentPatient: Patient;
+  patients: Patient[];
+  onSelect: (id: string) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isOpen) {
+      if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        setIsOpen(true);
+        setActiveIndex(patients.findIndex((p) => p.id === currentPatient.id));
+      }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setIsOpen(false);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % patients.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + patients.length) % patients.length);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (activeIndex >= 0 && activeIndex < patients.length) {
+        onSelect(patients[activeIndex].id);
+        setIsOpen(false);
+      }
+    } else if (e.key === "Tab") {
+      setIsOpen(false);
+    }
+  };
+
+  return (
+    <div
+      className={`patient-dropdown-container ${isOpen ? "open" : ""}`}
+      ref={dropdownRef}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        type="button"
+        className="patient-dropdown-trigger"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={`Currently caring for ${currentPatient.name}`}
+      >
+        <span className="patient-dropdown-title-wrap">
+          <strong className="patient-dropdown-name">{currentPatient.name}</strong>
+          <ChevronDown size={14} className={`patient-dropdown-chevron ${isOpen ? "rotated" : ""}`} />
+        </span>
+      </button>
+
+      {/* Accessible native select for backward-compatibility with tests & screen readers */}
+      <select
+        className="patient-native-select-sr"
+        aria-label="Select patient"
+        value={currentPatient.id}
+        onChange={(e) => onSelect(e.target.value)}
+        tabIndex={-1}
+      >
+        {patients.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+
+      {isOpen && (
+        <div
+          className="patient-dropdown-menu"
+          role="listbox"
+          aria-label="Family members"
+          aria-activedescendant={activeIndex >= 0 ? `patient-option-${patients[activeIndex].id}` : undefined}
+        >
+          <div className="patient-dropdown-header">
+            <span>SWITCH FAMILY FOCUS</span>
+            <small>{patients.length} profiles linked</small>
+          </div>
+          {patients.map((pat, idx) => {
+            const isSelected = pat.id === currentPatient.id;
+            const isFocused = idx === activeIndex;
+            return (
+              <div
+                key={pat.id}
+                id={`patient-option-${pat.id}`}
+                role="option"
+                aria-selected={isSelected}
+                className={`patient-dropdown-item ${isSelected ? "selected" : ""} ${isFocused ? "focused" : ""}`}
+                onClick={() => {
+                  onSelect(pat.id);
+                  setIsOpen(false);
+                }}
+                onMouseEnter={() => setActiveIndex(idx)}
+              >
+                <span className={`avatar micro avatar-${pat.id}`}>
+                  {pat.initials}
+                </span>
+                <span className="patient-dropdown-item-info">
+                  <strong className="patient-dropdown-item-name">{pat.name}</strong>
+                  <span className="patient-dropdown-item-meta">
+                    {pat.age} · {pat.stage} care
+                  </span>
+                </span>
+                {isSelected && <Check size={16} className="patient-dropdown-check" />}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Medvita() {
   const generation = useRef(0);
   const isMobile = useSyncExternalStore(
@@ -322,6 +465,23 @@ export default function Medvita() {
       }
     }
   }, [data]);
+  useEffect(() => {
+    const rootHadDark = document.documentElement.classList.contains("dark");
+    const bodyHadDark = document.body.classList.contains("dark");
+    const previousColorScheme = document.documentElement.style.colorScheme;
+    return () => {
+      document.documentElement.classList.toggle("dark", rootHadDark);
+      document.body.classList.toggle("dark", bodyHadDark);
+      document.documentElement.style.colorScheme = previousColorScheme;
+    };
+  }, []);
+  useEffect(() => {
+    if (!data) return;
+    const isDark = data.settings.theme === "Dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    document.body.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  }, [data?.settings?.theme]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5500);
@@ -634,15 +794,32 @@ export default function Medvita() {
       }
       subtitle="Recorded measurements · synthetic demonstration data"
       action={
-        <select
-          aria-label="Chart range"
-          value={range}
-          onChange={(e) => setRange(Number(e.target.value))}
-        >
-          <option value={7}>Last 7 days</option>
-          <option value={14}>Last 14 days</option>
-          <option value={30}>Last 30 days</option>
-        </select>
+        <div className="chart-range-wrapper">
+          <div className="segmented-control" role="tablist" aria-label="Chart time range tabs">
+            {[7, 14, 30].map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                aria-selected={range === d}
+                className={`segmented-pill ${range === d ? "active" : ""}`}
+                onClick={() => setRange(d)}
+              >
+                {d}D
+              </button>
+            ))}
+          </div>
+          <select
+            aria-label="Chart range"
+            className="chart-range-select"
+            value={range}
+            onChange={(e) => setRange(Number(e.target.value))}
+          >
+            <option value={7}>Last 7 days</option>
+            <option value={14}>Last 14 days</option>
+            <option value={30}>Last 30 days</option>
+          </select>
+        </div>
       }
     >
       <Chart
@@ -682,43 +859,96 @@ export default function Medvita() {
       <>
         <div className="overview-intro">
           <div>
-            <Badge>One connected care ecosystem</Badge>
+            <div className="overview-badge-row">
+              <Badge>One connected care ecosystem</Badge>
+              <span className="family-live-tag">
+                <span className="live-pulse-dot rose" /> Multi-generational care
+              </span>
+            </div>
             <h2>
               A little clarity.
-              <br />A lot of care.
+              <br />
+              <span className="serif-italic">A lot of care.</span>
             </h2>
             <p>
               Every health detail, every person who cares.
               <br />
               Together in one place for {p.name.split(" ")[0]}.
             </p>
-            <button
-              className="primary"
-              onClick={() => go("AI Health Intelligence")}
-            >
-              <Sparkles size={16} />
-              Explore health insights
-              <ArrowRight size={16} />
-            </button>
-          </div>
-          <div className="care-orbit" aria-hidden="true">
-            <div className="orbit-ring ring2" />
-            <div className="orbit-ring" />
-            <div className="orbit-heart">
-              <HeartPulse size={52} />
+            <div className="overview-intro-cta">
+              <button
+                className="primary"
+                onClick={() => go("AI Health Intelligence")}
+              >
+                <Sparkles size={16} />
+                Explore health insights
+                <ArrowRight size={16} />
+              </button>
+              <div className="care-circle-preview">
+                <span className="care-circle-avatars">
+                  {data.patients.map((x) => (
+                    <span key={x.id} className={`avatar micro avatar-${x.id}`} title={`${x.name} (${x.stage})`}>
+                      {x.initials}
+                    </span>
+                  ))}
+                </span>
+                <small>{data.patients.length} family profiles linked</small>
+              </div>
             </div>
-            <span className="orbit-tag t1">
-              <ShieldCheck size={17} />
-              Continuity of care
-            </span>
-            <span className="orbit-tag t2">
-              <Users size={17} />
-              Your circle of care
-            </span>
-            <span className="orbit-tag t3">
-              <Activity size={17} />
-              Every stage of life
-            </span>
+          </div>
+          <div className="care-orbit" role="region" aria-label="Family care circle and vitality pulse">
+            {/* Concentric orbit tracks */}
+            <div className="orbit-ring ring-outer" />
+            <div className="orbit-ring ring-inner" />
+
+            {/* Translucent radiating heartbeat ripples */}
+            <div className="heart-ripple ripple-1" />
+            <div className="heart-ripple ripple-2" />
+            <div className="heart-ripple ripple-3" />
+
+            {/* Central beating heart */}
+            <button
+              type="button"
+              className="orbit-heart beating-heart"
+              onClick={() => setToast("Illustrative demo pulse · No live monitoring")}
+              title="Illustrative demo animation; no live monitoring"
+              aria-label="Show demo pulse information"
+            >
+              <span className="heart-beating-motion">
+                <HeartPulse size={46} className="heart-pulse-icon" />
+              </span>
+            </button>
+
+            {/* Floating, clickable family profile satellites */}
+            <div className="orbit-satellites">
+              {data.patients.map((pat, idx) => {
+                const isCurrent = pat.id === p.id;
+                return (
+                  <button
+                    key={pat.id}
+                    type="button"
+                    className={`orbit-node node-${idx} ${isCurrent ? "active-node" : ""}`}
+                    onClick={() => {
+                      switchPatient(pat.id);
+                      setToast(`Switched view to ${pat.name}`);
+                    }}
+                    title={`Switch caring focus to ${pat.name} (${pat.stage} care)`}
+                    aria-label={`Switch to ${pat.name}`}
+                  >
+                    <span className={`orbit-node-motion motion-${idx}`}>
+                      <span className={`avatar micro avatar-${pat.id}`}>
+                        {pat.initials}
+                      </span>
+                      <span className="node-text">
+                        <strong className="node-name">{pat.name.split(" ")[0]}</strong>
+                        <small className="node-stage">{pat.stage}</small>
+                      </span>
+                      {isCurrent && <span className="node-pulse-indicator" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
         <div className="metric-grid">
@@ -747,15 +977,21 @@ export default function Medvita() {
                   go("Analytics & Reports");
                 }}
               >
-                <span className={`metric-symbol c${i}`}>
-                  <Activity size={19} />
-                </span>
+                <div className="metric-header-row">
+                  <span className={`metric-symbol c${i}`}>
+                    <Activity size={19} />
+                  </span>
+                  <span className="metric-status-pill">
+                    <span className={`live-pulse-dot ${i === 0 ? "rose" : i === 1 ? "lavender" : ""}`} />
+                    {i === 0 ? "Sample" : i === 1 ? "Recorded" : i === 2 ? "Sample" : "Recorded"}
+                  </span>
+                </div>
                 <span className="metric-label">{kind}</span>
                 <strong>
                   {e?.value || "Recorded"} <small>{e?.unit}</small>
                 </strong>
                 <span className="metric-foot">
-                  Latest observation <ChevronRight size={14} />
+                  <span>Latest observation</span> <ChevronRight size={14} />
                 </span>
               </button>
             );
@@ -1577,7 +1813,7 @@ export default function Medvita() {
               className={p.id === x.id ? "active" : ""}
               onClick={() => switchPatient(x.id)}
             >
-              <span className="avatar small">{x.initials}</span>
+              <span className={`avatar small avatar-${x.id}`}>{x.initials}</span>
               {x.name}
             </button>
           ))}
@@ -1988,6 +2224,24 @@ export default function Medvita() {
               )}
             </div>
             <button
+              className="icon-button theme-toggle-btn"
+              aria-label={`Switch to ${data.settings.theme === "Dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${data.settings.theme === "Dark" ? "Light" : "Dark"} mode`}
+              onClick={() => {
+                const nextTheme = data.settings.theme === "Dark" ? "Light" : "Dark";
+                setData({
+                  ...data,
+                  settings: {
+                    ...data.settings,
+                    theme: nextTheme,
+                  },
+                });
+                setToast(`Switched to ${nextTheme} mode`);
+              }}
+            >
+              {data.settings.theme === "Dark" ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+            <button
               className="icon-button notification-icon"
               aria-label="Open notifications"
               onClick={() => go("Notifications")}
@@ -2000,20 +2254,14 @@ export default function Medvita() {
         </header>
         <div className="patient-bar">
           <div className="patient-context">
-            <span className="avatar">{p.initials}</span>
-            <div>
+            <span className={`avatar avatar-${p.id}`}>{p.initials}</span>
+            <div className="patient-select-wrapper">
               <span className="muted small-label">Currently caring for</span>
-              <select
-                aria-label="Select patient"
-                value={p.id}
-                onChange={(e) => switchPatient(e.target.value)}
-              >
-                {data.patients.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
+              <PatientProfileDropdown
+                currentPatient={p}
+                patients={data.patients}
+                onSelect={switchPatient}
+              />
             </div>
             <span className="patient-meta">
               {p.age}
@@ -2022,6 +2270,26 @@ export default function Medvita() {
             </span>
             <Badge tone="grey">Fictional profile</Badge>
           </div>
+
+          <div className="family-quick-strip" role="group" aria-label="Quick family switcher">
+            {data.patients.map((x) => {
+              const isCurrent = x.id === p.id;
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  className={`family-quick-chip ${isCurrent ? "active" : ""}`}
+                  onClick={() => switchPatient(x.id)}
+                  title={`Switch to ${x.name} (${x.stage})`}
+                >
+                  <span className={`avatar micro avatar-${x.id}`}>{x.initials}</span>
+                  <span className="family-quick-name">{x.name.split(" ")[0]}</span>
+                  {isCurrent && <span className="family-quick-indicator" />}
+                </button>
+              );
+            })}
+          </div>
+
           <button
             className="emergency-button"
             onClick={() => setModal("emergency")}

@@ -4,8 +4,12 @@
 * { box-sizing:border-box; }
 html { min-width:320px; scroll-behavior:smooth; }
 body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,"DM Sans",sans-serif; line-height:1.5; }
-button,input,textarea { font:inherit; }
+button,input,select,textarea { font:inherit; }
 button { color:inherit; }
+select { cursor:pointer; color-scheme:light; }
+select option, select optgroup { background-color:#ffffff; color:#183c39; }
+.dark select, html.dark select, body.dark select { color-scheme:dark; background-color:#211628; color:#fdf2f8; }
+.dark select option, html.dark select option, body.dark select option { color-scheme:dark; background-color:#211628; color:#fdf2f8; }
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid #e2a257; outline-offset:3px; }
 button:disabled { opacity:.55; cursor:not-allowed; }
 .app-shell { min-height:100vh; background:var(--canvas); }

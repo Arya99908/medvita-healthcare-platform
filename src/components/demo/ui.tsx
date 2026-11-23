@@ -1,6 +1,6 @@
 "use client";
 import { validDate, duplicateEvent } from "@/lib/demo/selectors";
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, useId, type ReactNode, type PointerEvent } from "react";
 import { ArrowUpRight, Check, Plus, Trash2, Pencil, Eye } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -110,6 +110,29 @@ export function Chart({
   rows = measurementRows(rows, kind, days);
 
   const points = rows.map((e) => numericValue(e)!);
+  const gradientId = `chart-gradient-${useId().replace(/:/g, "")}`;
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [isVisible, setIsVisible] = useState(
+    () => typeof window === "undefined" || typeof IntersectionObserver === "undefined",
+  );
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" },
+    );
+    if (chartRef.current) {
+      observer.observe(chartRef.current);
+    }
+    return () => observer.disconnect();
+  }, []);
+
   if (!points.length)
     return (
       <Empty
@@ -118,23 +141,85 @@ export function Chart({
     );
   const min = Math.min(...points) * 0.93,
     max = Math.max(...points) * 1.04;
-  const coords = points.map(
-    (v, i) =>
-      `${45 + (i * 550) / Math.max(points.length - 1, 1)},${160 - ((v - min) / (max - min || 1)) * 125}`,
-  );
+  const parsedPoints = points.map((v, i) => ({
+    x: 45 + (i * 550) / Math.max(points.length - 1, 1),
+    y: 160 - ((v - min) / (max - min || 1)) * 125,
+    value: v,
+    entry: rows[i],
+  }));
+  const coords = parsedPoints.map((p) => `${p.x},${p.y}`);
+  const activeReading = hoverIdx !== null ? parsedPoints[hoverIdx] : parsedPoints[parsedPoints.length - 1];
+
+  const handlePointerMove = (e: PointerEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const svgX = ((e.clientX - rect.left) / rect.width) * 640;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    parsedPoints.forEach((pt, idx) => {
+      const dist = Math.abs(pt.x - svgX);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setHoverIdx(closestIdx);
+  };
+
+  const handlePointerLeave = () => {
+    setHoverIdx(null);
+  };
+
   return (
-    <div className="chart">
+    <div
+      ref={chartRef}
+      className={`chart scroll-pop-chart ${isVisible ? "chart-visible" : "chart-hidden"}`}
+    >
       {kind === "Menstrual cycle duration" && (
         <small>Private personal history · excluded from shared reports</small>
       )}
       {kind === "Blood pressure" && (
         <small>Systolic trend · full readings in measurement data</small>
       )}
+
+      {/* Live Interactive Readout Banner */}
+      <div className="chart-live-readout" aria-live="polite">
+        <div className="readout-meta">
+          <span className="readout-badge">
+            <span className={`readout-pulse ${hoverIdx !== null ? "active" : ""}`} />
+            {hoverIdx !== null ? "Selected Point" : "Latest Observation"}
+          </span>
+          <span className="readout-date">
+            {activeReading ? dateLabel(activeReading.entry.date) : ""}
+          </span>
+        </div>
+        <div className="readout-data">
+          <strong className="readout-value">
+            {activeReading ? `${activeReading.entry.value} ${activeReading.entry.unit}` : ""}
+          </strong>
+          {activeReading?.entry.source && (
+            <span className="readout-source">
+              {activeReading.entry.source}
+            </span>
+          )}
+        </div>
+      </div>
+
       <svg
         viewBox="0 0 640 205"
         role="img"
         aria-label={`${kind} trend: ${rows.map((e) => `${e.date}: ${e.value}`).join(", ")}`}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="interactive-chart-svg"
       >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--rose, #d94670)" stopOpacity="0.22" />
+            <stop offset="60%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.0" />
+          </linearGradient>
+        </defs>
         {[0, 1, 2, 3].map((i) => (
           <g key={i}>
             <line
@@ -152,31 +237,96 @@ export function Chart({
         ))}
         <polygon
           points={`45,165 ${coords.join(" ")} ${coords.at(-1)?.split(",")[0]},165`}
-          fill="var(--teal)"
-          opacity=".07"
+          fill={`url(#${gradientId})`}
         />
         <polyline
           points={coords.join(" ")}
           fill="none"
-          stroke="var(--teal)"
-          strokeWidth="3"
+          stroke="var(--rose, #d94670)"
+          strokeWidth="2.75"
+          strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {coords.map((c, i) => (
-          <circle
-            key={i}
-            cx={c.split(",")[0]}
-            cy={c.split(",")[1]}
-            r="4"
-            fill="var(--surface)"
-            stroke="var(--teal)"
-            strokeWidth="2"
-          >
-            <title>
-              {rows[i].date}: {rows[i].value} {rows[i].unit}
-            </title>
-          </circle>
-        ))}
+
+        {/* Interactive hover tracking crosshair & glowing halo */}
+        {hoverIdx !== null && activeReading && (
+          <g className="chart-interactive-tracker" pointerEvents="none">
+            <line
+              x1={activeReading.x}
+              y1="22"
+              x2={activeReading.x}
+              y2="168"
+              stroke="var(--rose)"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+              opacity="0.85"
+            />
+            <circle
+              cx={activeReading.x}
+              cy={activeReading.y}
+              r="14"
+              fill="var(--rose)"
+              opacity="0.22"
+              className="halo-pulse"
+            />
+            <circle
+              cx={activeReading.x}
+              cy={activeReading.y}
+              r="6.5"
+              fill="var(--surface)"
+              stroke="var(--rose)"
+              strokeWidth="3.5"
+            />
+            {/* Dynamic floating tooltip anchored to coordinate */}
+            <g
+              transform={`translate(${Math.min(Math.max(activeReading.x, 70), 570)}, ${Math.max(activeReading.y - 36, 26)})`}
+            >
+              <rect
+                x="-58"
+                y="-18"
+                width="116"
+                height="24"
+                rx="6"
+                fill="var(--surface)"
+                stroke="var(--rose)"
+                strokeWidth="1.2"
+                className="chart-tooltip-box"
+              />
+              <text
+                x="0"
+                y="-2"
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="700"
+                fontFamily="var(--font-mono)"
+                fill="var(--text)"
+              >
+                {activeReading.entry.value} {activeReading.entry.unit}
+              </text>
+            </g>
+          </g>
+        )}
+
+        {parsedPoints.map((pt, i) => {
+          const isPointActive = hoverIdx === i;
+          return (
+            <circle
+              key={i}
+              cx={pt.x}
+              cy={pt.y}
+              r={isPointActive ? "6.5" : "4.5"}
+              fill="var(--surface)"
+              stroke="var(--rose, #d94670)"
+              strokeWidth={isPointActive ? "3.5" : "2.5"}
+              className={`chart-point ${isPointActive ? "point-active" : ""}`}
+              onMouseEnter={() => setHoverIdx(i)}
+            >
+              <title>
+                {rows[i].date}: {rows[i].value} {rows[i].unit}
+              </title>
+            </circle>
+          );
+        })}
         {rows
           .filter((_, i) => i % Math.max(1, Math.ceil(rows.length / 6)) === 0)
           .map((e) => (
