@@ -9,6 +9,7 @@ MEDVITA is a life-stage-aware healthcare platform prototype. It combines a publi
 ## Contents
 
 - [Quick start](#quick-start)
+- [Site-wide footer](#site-wide-footer)
 - [The demo, from first screen to last](#the-demo-from-first-screen-to-last)
 - [Profiles and life-stage features](#profiles-and-life-stage-features)
 - [All 22 destinations](#all-22-destinations)
@@ -42,6 +43,12 @@ For a production-mode local run:
 npm run build
 npm run start
 ```
+
+## Site-wide footer
+
+Every site route displays this copyright footer, including the demo, sign-in, and account pages:
+
+(© 2026 MedVita. All Rights Reserved. Original software, source code, design and documentation. Unauthorised reproduction or distribution is prohibited. Created by Rahul Arya AV )
 
 ## The demo, from first screen to last
 
@@ -183,7 +190,7 @@ npm test
 npm run build
 ```
 
-The current merged repository's latest recorded validation is **221 passing tests**, clean lint and typecheck, and a successful Next.js production build. See [final frontend integration](docs/FINAL_FRONTEND_INTEGRATION.md) for validation scope and limits.
+The current merged repository's latest recorded validation is **226 passing tests**, clean lint and typecheck, and a successful Next.js production build. See [final frontend integration](docs/FINAL_FRONTEND_INTEGRATION.md) for validation scope and limits.
 
 ## Project map
 
