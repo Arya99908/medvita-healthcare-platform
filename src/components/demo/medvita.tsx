@@ -429,6 +429,23 @@ export default function Medvita() {
           category: "wellness-log",
         })),
       ];
+      if (saved && validDemoData(parsed)) {
+        const fresh = seed().entries;
+        const extras: Entry[] = [];
+        if (initial.entries.filter((e) => e.patient === "child" && e.title === "Height").length < 2) {
+          extras.push(
+            ...fresh.filter((e) => e.patient === "child" && e.title === "Height" && e.date < TODAY),
+          );
+        }
+        if (!initial.entries.some((e) => e.category === "administration" && e.date < TODAY)) {
+          extras.push(
+            ...fresh.filter((e) => e.category === "administration" && e.date < TODAY),
+          );
+        }
+        if (extras.length) {
+          initial.entries = [...initial.entries, ...extras];
+        }
+      }
       if (saved && !validDemoData(parsed))
         queueMicrotask(() =>
           setToast(
