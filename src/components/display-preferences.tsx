@@ -1,16 +1,19 @@
 "use client";
 
-import { Contrast, Settings2, Square, Volume2 } from "lucide-react";
+import { Contrast, Moon, Settings2, Square, Volume2 } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 type DisplayPreferences = {
   fontScale: number;
   highContrast: boolean;
+  darkMode: boolean;
   changeFontScale: (amount: number) => void;
   toggleHighContrast: () => void;
+  toggleDarkMode: () => void;
 };
 
 const STORAGE_KEY = "medvita-display-preferences";
+const THEME_STORAGE_KEY = "medvita-theme-mode";
 const DisplayPreferencesContext = createContext<DisplayPreferences | null>(null);
 const DEFAULT_PREFERENCES = { fontScale: 1, highContrast: false };
 let cachedRaw: string | null | undefined;
@@ -36,6 +39,14 @@ function getPreferencesSnapshot() {
   return cachedValue;
 }
 
+function getThemeSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "dark";
+  } catch {
+    return false;
+  }
+}
+
 function subscribeToPreferences(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener("medvita-display-preferences-updated", onChange);
@@ -51,19 +62,30 @@ function savePreferences(value: typeof DEFAULT_PREFERENCES) {
   window.dispatchEvent(new Event("medvita-display-preferences-updated"));
 }
 
+function saveDarkMode(dark: boolean) {
+  window.localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
+  window.dispatchEvent(new Event("medvita-display-preferences-updated"));
+}
+
 export function DisplayPreferencesProvider({ children }: { children: ReactNode }) {
   const { fontScale, highContrast } = useSyncExternalStore(subscribeToPreferences, getPreferencesSnapshot, () => DEFAULT_PREFERENCES);
+  const darkMode = useSyncExternalStore(subscribeToPreferences, getThemeSnapshot, () => false);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--font-scale", String(fontScale));
     document.documentElement.classList.toggle("medvita-high-contrast", highContrast);
-  }, [fontScale, highContrast]);
+    document.documentElement.classList.toggle("dark", darkMode);
+    document.body.classList.toggle("dark", darkMode);
+    document.documentElement.style.colorScheme = darkMode ? "dark" : "light";
+  }, [fontScale, highContrast, darkMode]);
 
   const value: DisplayPreferences = {
     fontScale,
     highContrast,
+    darkMode,
     changeFontScale: (amount) => savePreferences({ ...getPreferencesSnapshot(), fontScale: Math.max(0.92, Math.min(1.28, Number((getPreferencesSnapshot().fontScale + amount).toFixed(2)))) }),
     toggleHighContrast: () => savePreferences({ ...getPreferencesSnapshot(), highContrast: !getPreferencesSnapshot().highContrast }),
+    toggleDarkMode: () => saveDarkMode(!getThemeSnapshot()),
   };
 
   return <DisplayPreferencesContext.Provider value={value}>{children}</DisplayPreferencesContext.Provider>;
@@ -76,7 +98,7 @@ export function useDisplayPreferences() {
 }
 
 export function DisplayPreferencesControl() {
-  const { fontScale, highContrast, changeFontScale, toggleHighContrast } = useDisplayPreferences();
+  const { fontScale, highContrast, darkMode, changeFontScale, toggleHighContrast, toggleDarkMode } = useDisplayPreferences();
   const [speaking, setSpeaking] = useState(false);
   const [speechMessage, setSpeechMessage] = useState("");
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -135,6 +157,9 @@ export function DisplayPreferencesControl() {
         </div>
         <button className="display-contrast-toggle" type="button" aria-pressed={highContrast} onClick={toggleHighContrast}>
           <Contrast size={16} /> High contrast <span>{highContrast ? "On" : "Off"}</span>
+        </button>
+        <button className="display-contrast-toggle" type="button" aria-pressed={darkMode} onClick={toggleDarkMode}>
+          <Moon size={16} /> Dark mode <span>{darkMode ? "On" : "Off"}</span>
         </button>
         <button className="display-read-aloud" type="button" aria-pressed={speaking} onClick={toggleReadAloud}>
           {speaking ? <Square size={15} /> : <Volume2 size={16} />}{speaking ? "Stop reading" : "Read page aloud (English)"}

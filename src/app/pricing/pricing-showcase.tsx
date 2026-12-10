@@ -102,7 +102,11 @@ export default function PricingShowcase({
                   </button>
                 ) : (
                   <Link
-                    href={plan.id === "free" ? "/login" : "/account/billing"}
+                    href={
+                      plan.id === "free"
+                        ? "/login"
+                        : `/account/billing?plan=${plan.id}&cycle=${cycle}`
+                    }
                     className={isPopular ? "primary-button" : "secondary-button"}
                   >
                     {plan.id === "free" ? "Start Free Account" : `Start ${plan.name}`}

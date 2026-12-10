@@ -5,6 +5,7 @@ export type SubscriptionSummary = {
   billingCycle: "monthly" | "annual";
   status: "trialing" | "active" | "past_due" | "canceled";
   provider: string;
+  trialEndsAt: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   isLiveRecord: boolean;
@@ -27,6 +28,7 @@ export async function getEffectiveSubscription(
     billingCycle: "monthly",
     status: "active",
     provider: "free",
+    trialEndsAt: null,
     currentPeriodEnd: null,
     cancelAtPeriodEnd: false,
     isLiveRecord: false,
@@ -45,7 +47,7 @@ export async function getEffectiveSubscription(
     if (!query || typeof query.select !== "function") return fallback;
 
     const result = await query
-      .select("plan_tier,billing_cycle,status,provider,current_period_end,cancel_at_period_end")
+      .select("plan_tier,billing_cycle,status,provider,trial_ends_at,current_period_end,cancel_at_period_end")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -62,11 +64,17 @@ export async function getEffectiveSubscription(
         ? rawStatus
         : "active";
 
+    const trialEndsAt =
+      typeof result.data.trial_ends_at === "string" ? result.data.trial_ends_at : null;
+    const trialExpired =
+      status === "trialing" && trialEndsAt ? new Date(trialEndsAt).getTime() <= Date.now() : false;
+
     return {
-      planTier: status === "canceled" || status === "past_due" ? "free" : planTier,
+      planTier: status === "canceled" || status === "past_due" || trialExpired ? "free" : planTier,
       billingCycle: result.data.billing_cycle === "annual" ? "annual" : "monthly",
       status,
       provider: String(result.data.provider ?? "razorpay"),
+      trialEndsAt,
       currentPeriodEnd:
         typeof result.data.current_period_end === "string"
           ? result.data.current_period_end
@@ -80,8 +88,8 @@ export async function getEffectiveSubscription(
 }
 
 /**
- * Checks whether the user has remaining family profile capacity under their subscription tier.
- * Enforces `maxProfiles` when a live subscription/relationship count is retrievable and enforcement is enabled.
+ * Checks whether the user has remaining owned-household profile capacity under their subscription tier.
+ * Collaborator roles (`caregiver`, `doctor`) never consume the caller's owned profile slots.
  */
 export async function checkProfileCapacity(
   supabase: MinimalSupabaseClient,
@@ -101,15 +109,19 @@ export async function checkProfileCapacity(
   try {
     const relQuery = supabase.from("patient_relationships") as {
       select?: (cols: string, opts?: { count?: "exact"; head?: boolean }) => {
-        eq: (col: string, val: string) => Promise<{ count: number | null; error: unknown }>;
+        eq: (col: string, val: string) => {
+          in?: (col2: string, vals: string[]) => Promise<{ count: number | null; error: unknown }>;
+        } & Promise<{ count: number | null; error: unknown }>;
       };
     };
     if (!relQuery || typeof relQuery.select !== "function") {
       return { allowed: true, maxProfiles: plan.maxProfiles, currentCount: 0, planTier: subscription.planTier };
     }
-    const { count, error } = await relQuery
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId);
+    const baseEq = relQuery.select("id", { count: "exact", head: true }).eq("user_id", userId);
+    const { count, error } =
+      typeof baseEq.in === "function"
+        ? await baseEq.in("relationship_role", ["patient", "guardian"])
+        : await baseEq;
     if (error || typeof count !== "number") {
       return { allowed: true, maxProfiles: plan.maxProfiles, currentCount: 0, planTier: subscription.planTier };
     }
@@ -121,5 +133,108 @@ export async function checkProfileCapacity(
     };
   } catch {
     return { allowed: true, maxProfiles: plan.maxProfiles, currentCount: 0, planTier: subscription.planTier };
+  }
+}
+
+/**
+ * Checks write quota for NEW medications, documents, or upcoming appointments on a patient profile.
+ * Invited Caregivers and Verified Doctors are strictly exempt when collaborating on a shared patient.
+ * Existing records remain readable, printable, and exportable after subscription cancellation.
+ */
+export async function checkPatientQuota(
+  supabase: MinimalSupabaseClient,
+  userId: string,
+  patientId: string,
+  resource: "medication" | "document" | "appointment",
+): Promise<{
+  allowed: boolean;
+  exemptCollaborator: boolean;
+  planTier: PlanTier;
+  limit: number | null;
+  currentCount: number;
+}> {
+  const subscription = await getEffectiveSubscription(supabase, userId);
+  const plan = PLANS[subscription.planTier];
+  const limit =
+    resource === "medication"
+      ? plan.maxActiveMeds
+      : resource === "appointment"
+        ? plan.maxUpcomingAppointments
+        : subscription.planTier === "free"
+          ? 5
+          : null;
+
+  if (
+    process.env.MEDVITA_ENFORCE_PLAN_LIMITS !== "true" ||
+    limit === null ||
+    !supabase ||
+    typeof supabase.from !== "function"
+  ) {
+    return {
+      allowed: true,
+      exemptCollaborator: false,
+      planTier: subscription.planTier,
+      limit,
+      currentCount: 0,
+    };
+  }
+
+  try {
+    const relQuery = supabase.from("patient_relationships") as {
+      select?: (cols: string) => {
+        eq: (c1: string, v1: string) => {
+          eq: (c2: string, v2: string) => {
+            maybeSingle: () => Promise<{ data: { relationship_role?: string } | null; error: unknown }>;
+          };
+        };
+      };
+    };
+    if (relQuery?.select) {
+      const relRes = await relQuery
+        .select("relationship_role")
+        .eq("patient_id", patientId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      const role = relRes?.data?.relationship_role;
+      if (role === "caregiver" || role === "doctor") {
+        return {
+          allowed: true,
+          exemptCollaborator: true,
+          planTier: subscription.planTier,
+          limit,
+          currentCount: 0,
+        };
+      }
+    }
+
+    const table =
+      resource === "medication"
+        ? "medication_records"
+        : resource === "appointment"
+          ? "appointments"
+          : "medical_documents";
+    const resQuery = supabase.from(table) as {
+      select?: (cols: string, opts?: { count?: "exact"; head?: boolean }) => {
+        eq: (col: string, val: string) => Promise<{ count: number | null; error: unknown }>;
+      };
+    };
+    if (!resQuery?.select) {
+      return { allowed: true, exemptCollaborator: false, planTier: subscription.planTier, limit, currentCount: 0 };
+    }
+    const { count, error } = await resQuery
+      .select("id", { count: "exact", head: true })
+      .eq("patient_id", patientId);
+    if (error || typeof count !== "number") {
+      return { allowed: true, exemptCollaborator: false, planTier: subscription.planTier, limit, currentCount: 0 };
+    }
+    return {
+      allowed: count < limit,
+      exemptCollaborator: false,
+      planTier: subscription.planTier,
+      limit,
+      currentCount: count,
+    };
+  } catch {
+    return { allowed: true, exemptCollaborator: false, planTier: subscription.planTier, limit, currentCount: 0 };
   }
 }

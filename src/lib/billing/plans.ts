@@ -8,10 +8,15 @@ export type PlanDefinition = {
   badge?: string;
   monthlyInr: number;
   annualInr: number;
+  monthlyPaise: number;
+  annualPaise: number;
   monthlyUsd: number;
   annualUsd: number;
   maxProfiles: number;
   maxActiveMeds: number | null;
+  maxUpcomingAppointments: number | null;
+  maxActiveHabits: number | null;
+  maxCaregivers: number | null;
   storageLimitMb: number;
   aiMonthlyQuota: number | null;
   allowsOcr: boolean;
@@ -29,10 +34,15 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     tagline: "Essential personal tracking & ethical emergency safety",
     monthlyInr: 0,
     annualInr: 0,
+    monthlyPaise: 0,
+    annualPaise: 0,
     monthlyUsd: 0,
     annualUsd: 0,
     maxProfiles: 1,
     maxActiveMeds: 5,
+    maxUpcomingAppointments: 5,
+    maxActiveHabits: 2,
+    maxCaregivers: 0,
     storageLimitMb: 25,
     aiMonthlyQuota: 1,
     allowsOcr: false,
@@ -45,7 +55,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
       "Emergency ICE card & tel: ambulance dialler (always free)",
       "Allergy warnings & Light / Dark / High-Contrast WCAG modes",
       "Up to 5 active medications & 30-day vital logging",
-      "5 document uploads (25 MB vault) + 1 sample AI preview / mo",
+      "Up to 5 files (25 MB vault), 5 upcoming visits & 1 AI preview / mo",
     ],
   },
   family_plus: {
@@ -55,10 +65,15 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     badge: "Most Popular",
     monthlyInr: 249,
     annualInr: 1999,
+    monthlyPaise: 24900,
+    annualPaise: 199900,
     monthlyUsd: 4,
     annualUsd: 29,
     maxProfiles: 6,
     maxActiveMeds: null,
+    maxUpcomingAppointments: null,
+    maxActiveHabits: null,
+    maxCaregivers: 4,
     storageLimitMb: 5120,
     aiMonthlyQuota: null,
     allowsOcr: true,
@@ -70,7 +85,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
       "Up to 6 family profiles across all 4 life stages (~₹28/member/mo)",
       "Adolescent Privacy Shield (sensitive logs excluded from shared views)",
       "Unlimited history, dual-line BP trends (7D–All) & PDF doctor exports",
-      "Caregiver shift delegation, task check-offs & handover summaries",
+      "Up to 4 caregiver invites, shift handovers & missed-task logs",
       "5 GB encrypted vault + OCR extraction + unlimited AI visit prep",
       "Recurring .ics medical calendar sync & 14-day risk-free trial",
     ],
@@ -82,10 +97,15 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     badge: "Heavy Eldercare",
     monthlyInr: 499,
     annualInr: 3999,
+    monthlyPaise: 49900,
+    annualPaise: 399900,
     monthlyUsd: 7,
     annualUsd: 55,
     maxProfiles: 12,
     maxActiveMeds: null,
+    maxUpcomingAppointments: null,
+    maxActiveHabits: null,
+    maxCaregivers: null,
     storageLimitMb: 25600,
     aiMonthlyQuota: null,
     allowsOcr: true,
@@ -108,10 +128,15 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     badge: "B2B Partner",
     monthlyInr: 999,
     annualInr: 9990,
+    monthlyPaise: 99900,
+    annualPaise: 999000,
     monthlyUsd: 15,
     annualUsd: 150,
     maxProfiles: 999,
     maxActiveMeds: null,
+    maxUpcomingAppointments: null,
+    maxActiveHabits: null,
+    maxCaregivers: null,
     storageLimitMb: 51200,
     aiMonthlyQuota: null,
     allowsOcr: true,
@@ -153,9 +178,9 @@ export const FREE_VS_PAID_ROWS: FreeVsPaidRow[] = [
     paidTier: "Unlimited history, 7D/14D/30D dual-line BP trends & PDF export",
   },
   {
-    area: "Medications & Caregivers",
-    freeTier: "Up to 5 active medications; 1 emergency contact",
-    paidTier: "Unlimited meds (4 slots), Caregiver handovers & missed-task logs",
+    area: "Medications, Calendar & Caregivers",
+    freeTier: "Up to 5 active meds, 5 upcoming events & 2 active habits",
+    paidTier: "Unlimited meds/events, 4 caregiver invites & shift handovers",
   },
   {
     area: "Document Vault, OCR & AI Briefs",
@@ -169,9 +194,13 @@ export const FREE_VS_PAID_ROWS: FreeVsPaidRow[] = [
   },
 ];
 
-export function resolvePlanPriceInr(tier: PlanTier, cycle: BillingCycle): number {
+export function resolvePlanPricePaise(tier: PlanTier, cycle: BillingCycle): number {
   const plan = PLANS[tier];
-  return cycle === "annual" ? plan.annualInr : plan.monthlyInr;
+  return cycle === "annual" ? plan.annualPaise : plan.monthlyPaise;
+}
+
+export function resolvePlanPriceInr(tier: PlanTier, cycle: BillingCycle): number {
+  return Math.round(resolvePlanPricePaise(tier, cycle) / 100);
 }
 
 export function formatInr(amount: number): string {

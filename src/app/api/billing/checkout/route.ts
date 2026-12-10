@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { PLANS, resolvePlanPriceInr, type BillingCycle, type PlanTier } from "@/lib/billing/plans";
+import {
+  PLANS,
+  resolvePlanPriceInr,
+  resolvePlanPricePaise,
+  type BillingCycle,
+  type PlanTier,
+} from "@/lib/billing/plans";
+import { assertSameOrigin, checkRateLimit } from "@/lib/billing/security";
 
 const checkoutSchema = z.object({
   planTier: z.enum(["family_plus", "care_pro", "clinic_b2b"]),
@@ -9,6 +16,10 @@ const checkoutSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin checkout request rejected." }, { status: 403 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -37,12 +48,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Sign in to manage or upgrade your subscription." }, { status: 401 });
   }
 
+  const rate = checkRateLimit(`checkout:${user.id}`, 12, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many checkout attempts. Retry in ${rate.retryAfterSec}s.` },
+      { status: 429 },
+    );
+  }
+
   const tier: PlanTier = parsed.data.planTier;
   const cycle: BillingCycle = parsed.data.billingCycle;
   const plan = PLANS[tier];
-  // Never accept client prices — always resolve server-side from PLANS.
+  // Never accept client prices — resolve minor-unit paise strictly on the server.
+  const amountPaise = resolvePlanPricePaise(tier, cycle);
   const amountInr = resolvePlanPriceInr(tier, cycle);
-  const amountPaise = amountInr * 100;
 
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;

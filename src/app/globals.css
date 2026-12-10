@@ -292,5 +292,32 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .legal-doc-shell section{padding:18px;border:1px solid #dce6df;border-radius:12px;background:#fff;display:grid;gap:8px}
 .legal-doc-shell h2{margin:0;font-size:1.05rem;color:#183c39}
 .legal-doc-shell p{margin:0;color:#3d5850;font-size:.88rem;line-height:1.6}
+.billing-promo-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid #e6ece7}
+.billing-promo-form{display:grid;gap:6px}
+.billing-promo-form label{font-size:.78rem;font-weight:700;color:#35544b}
+.billing-promo-controls{display:flex;flex-wrap:wrap;gap:8px}
+.billing-promo-controls input{min-height:40px;padding:0 11px;border:1px solid #d5e0da;border-radius:9px;background:#fff;color:#183c39;font-size:.82rem}
+.billing-cancel-zone{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.billing-cancel-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid #f4b9cb;border-radius:10px;background:#fdf2f4;color:#7c1837;font-size:.78rem}
+html.dark .account-page,body.dark .account-page{background:#110a16;color:#fdfafd}
+html.dark .account-topbar,body.dark .account-topbar,html.dark .account-card,body.dark .account-card,html.dark .pricing-card,body.dark .pricing-card,html.dark .pricing-comparison-card,body.dark .pricing-comparison-card,html.dark .legal-doc-shell section,body.dark .legal-doc-shell section,html.dark .pricing-cycle-row,body.dark .pricing-cycle-row,html.dark .billing-meter-item,body.dark .billing-meter-item,html.dark .account-safety-note,body.dark .account-safety-note,html.dark .account-export,body.dark .account-export,html.dark .account-side-help,body.dark .account-side-help{background:#1b1322;border-color:#3c2a48;color:#fdfafd}
+html.dark .account-welcome h1,body.dark .account-welcome h1,html.dark .account-card-heading h2,body.dark .account-card-heading h2,html.dark .pricing-card-head h3,body.dark .pricing-card-head h3,html.dark .pricing-price-block strong,body.dark .pricing-price-block strong,html.dark .pricing-comparison-head h2,body.dark .pricing-comparison-head h2,html.dark .legal-doc-shell h1,body.dark .legal-doc-shell h1,html.dark .legal-doc-shell h2,body.dark .legal-doc-shell h2,html.dark .billing-meter-label,body.dark .billing-meter-label{color:#fdfafd}
+html.dark .account-welcome p,body.dark .account-welcome p,html.dark .account-card-heading p,body.dark .account-card-heading p,html.dark .pricing-card-head p,body.dark .pricing-card-head p,html.dark .pricing-price-block span,body.dark .pricing-price-block span,html.dark .pricing-feature-list li,body.dark .pricing-feature-list li,html.dark .pricing-comparison-head p,body.dark .pricing-comparison-head p,html.dark .legal-updated,body.dark .legal-updated,html.dark .legal-doc-shell p,body.dark .legal-doc-shell p,html.dark .account-safety-note,body.dark .account-safety-note{color:#c4b8ce}
+html.dark .pricing-comparison-table th,body.dark .pricing-comparison-table th{background:#261b2e;color:#fdfafd;border-color:#3c2a48}
+html.dark .pricing-comparison-table td,body.dark .pricing-comparison-table td{border-color:#2e2039;color:#eee6f2}
+html.dark .pricing-card.featured,body.dark .pricing-card.featured{border-color:#2dd4bf}
+html.dark .pricing-cycle-btn,body.dark .pricing-cycle-btn{color:#c4b8ce}
+html.dark .pricing-cycle-btn.active,body.dark .pricing-cycle-btn.active{background:#0f766e;color:#ffffff}
+html.dark .secondary-button,body.dark .secondary-button,html.dark .account-signout,body.dark .account-signout{background:#261b2e;border-color:#493657;color:#eee6f2}
+html.dark .account-back-link,body.dark .account-back-link,html.dark .footer-legal-links a,body.dark .footer-legal-links a{color:#5eead4}
+html.dark .site-copyright-footer,body.dark .site-copyright-footer{background:#160e1c;border-top-color:#3c2a48;color:#c4b8ce}
+html.dark .billing-promo-controls input,body.dark .billing-promo-controls input{background:#261830;border-color:#493657;color:#fdfafd}
+.medvita-high-contrast .pricing-card,.medvita-high-contrast .pricing-comparison-card,.medvita-high-contrast .legal-doc-shell section,.medvita-high-contrast .billing-meter-item,.medvita-high-contrast .pricing-cycle-row{border:2px solid #273e46;background:#ffffff;color:#061d26;box-shadow:none}
+.medvita-high-contrast .pricing-card p,.medvita-high-contrast .pricing-feature-list li,.medvita-high-contrast .legal-doc-shell p,.medvita-high-contrast .legal-updated{color:#061d26}
+.medvita-high-contrast .account-page a.primary-button,.medvita-high-contrast .account-page button.primary-button{color:#ffffff!important;background:#074f48;border:2px solid #061d26}
+.medvita-high-contrast .account-page a.secondary-button,.medvita-high-contrast .account-page button.secondary-button{color:#061d26!important;background:#ffffff;border:2px solid #061d26}
+html.dark .display-preferences>summary,body.dark .display-preferences>summary,html.dark .display-preferences-panel,body.dark .display-preferences-panel{background:#1b1322;border-color:#3c2a48;color:#fdfafd}
+html.dark .display-contrast-toggle,body.dark .display-contrast-toggle,html.dark .display-font-controls,body.dark .display-font-controls,html.dark .display-font-controls button,body.dark .display-font-controls button,html.dark .display-read-aloud,body.dark .display-read-aloud{background:#261b2e;border-color:#493657;color:#fdfafd}
+html.dark .display-contrast-toggle span,body.dark .display-contrast-toggle span,html.dark .display-font-controls>span,body.dark .display-font-controls>span{color:#5eead4}
 @media(max-width:1020px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.pricing-grid,.billing-meters{grid-template-columns:1fr}}

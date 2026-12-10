@@ -3,24 +3,46 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getEffectiveSubscription } from "@/lib/billing/entitlements";
+import type { BillingCycle, PlanTier } from "@/lib/billing/plans";
 import BillingPortal from "./billing-portal";
 import { signOut } from "../actions";
 
-export default async function AccountBillingPage() {
+export default async function AccountBillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string; cycle?: string }>;
+}) {
+  const params = await searchParams;
+  const requestedPlan: PlanTier | undefined =
+    params.plan === "family_plus" || params.plan === "care_pro" || params.plan === "clinic_b2b"
+      ? params.plan
+      : undefined;
+  const requestedCycle: BillingCycle | undefined =
+    params.cycle === "monthly" || params.cycle === "annual" ? params.cycle : undefined;
+
   const supabase = await createClient();
   const {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login?next=/account/billing");
+  if (authError || !user) {
+    const nextSuffix = requestedPlan
+      ? `?plan=${requestedPlan}&cycle=${requestedCycle ?? "annual"}`
+      : "";
+    redirect(`/login?next=${encodeURIComponent(`/account/billing${nextSuffix}`)}`);
+  }
 
-  const [subscription, { count: profilesCount }] = await Promise.all([
-    getEffectiveSubscription(supabase, user.id),
-    supabase
-      .from("patient_relationships")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id),
-  ]);
+  const [subscription, { data: ownedRels }, { count: medsCount }, { count: docsCount }] =
+    await Promise.all([
+      getEffectiveSubscription(supabase, user.id),
+      supabase
+        .from("patient_relationships")
+        .select("patient_id")
+        .eq("user_id", user.id)
+        .in("relationship_role", ["patient", "guardian"]),
+      supabase.from("medication_records").select("id", { count: "exact", head: true }),
+      supabase.from("medical_documents").select("id", { count: "exact", head: true }),
+    ]);
 
   return (
     <main className="account-page">
@@ -53,10 +75,17 @@ export default async function AccountBillingPage() {
         <div className="account-welcome">
           <span className="micro-label">SUBSCRIPTION &amp; ENTITLEMENTS PORTAL</span>
           <h1>Household Billing &amp; Plan Management</h1>
-          <p>Review your active tier, profile slot capacity, and upgrade options cleanly.</p>
+          <p>Review your active tier, profile slot capacity, clinic trial codes, and cancellation options.</p>
         </div>
 
-        <BillingPortal subscription={subscription} profilesUsed={profilesCount ?? 0} />
+        <BillingPortal
+          subscription={subscription}
+          profilesUsed={ownedRels?.length ?? 0}
+          activeMedsUsed={medsCount ?? 0}
+          docsUsed={docsCount ?? 0}
+          initialRequestedPlan={requestedPlan}
+          initialRequestedCycle={requestedCycle}
+        />
       </div>
     </main>
   );

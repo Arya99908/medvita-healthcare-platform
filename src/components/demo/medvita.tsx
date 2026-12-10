@@ -481,16 +481,6 @@ export default function Medvita() {
       }
     }
   }, [data]);
-  useEffect(() => {
-    const rootHadDark = document.documentElement.classList.contains("dark");
-    const bodyHadDark = document.body.classList.contains("dark");
-    const previousColorScheme = document.documentElement.style.colorScheme;
-    return () => {
-      document.documentElement.classList.toggle("dark", rootHadDark);
-      document.body.classList.toggle("dark", bodyHadDark);
-      document.documentElement.style.colorScheme = previousColorScheme;
-    };
-  }, []);
   const theme = data?.settings?.theme;
   useEffect(() => {
     if (!theme) return;
@@ -498,6 +488,15 @@ export default function Medvita() {
     document.documentElement.classList.toggle("dark", isDark);
     document.body.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    try {
+      const nextMode = isDark ? "dark" : "light";
+      if (window.localStorage.getItem("medvita-theme-mode") !== nextMode) {
+        window.localStorage.setItem("medvita-theme-mode", nextMode);
+        window.dispatchEvent(new Event("medvita-display-preferences-updated"));
+      }
+    } catch {
+      /* Ignore storage quota errors during preference sync. */
+    }
   }, [theme]);
   useEffect(() => {
     if (!toast) return;

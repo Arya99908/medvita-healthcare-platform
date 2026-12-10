@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { checkPatientQuota } from "@/lib/billing/entitlements";
 
 export type HealthEventFormState = { status: "idle" | "error" | "success"; message: string };
 export type AppointmentFormState = HealthEventFormState;
@@ -1173,6 +1174,10 @@ export async function createAppointment(patientId: string, _previous: Appointmen
   if (relationshipError || relationship?.status !== "active" || !relationship.can_read || !relationship.can_write) {
     return { status: "error", message: "You do not have active write access to this profile." };
   }
+  const apptQuota = await checkPatientQuota(supabase, user.id, parsed.data.patientId, "appointment");
+  if (!apptQuota.allowed) {
+    return { status: "error", message: `Care Free supports up to ${apptQuota.limit} appointments per profile. Upgrade to Family Plus in Billing & Plans for unlimited calendar scheduling.` };
+  }
 
   const { error } = await supabase.from("appointments").insert({
     patient_id: parsed.data.patientId,
@@ -1267,6 +1272,10 @@ export async function createMedication(patientId: string, _previous: MedicationF
   }
   if (parsed.data.visibility === "sensitive_adolescent" && profile.life_stage !== "adolescent") {
     return { status: "error", message: "Sensitive adolescent medicine notes can only be added to an adolescent profile." };
+  }
+  const medQuota = await checkPatientQuota(supabase, user.id, parsed.data.patientId, "medication");
+  if (!medQuota.allowed) {
+    return { status: "error", message: `Care Free supports up to ${medQuota.limit} active medication entries per profile. Upgrade to Family Plus in Billing & Plans for unlimited tracking.` };
   }
 
   const { error } = await supabase.from("medication_records").insert({
@@ -1499,6 +1508,10 @@ export async function uploadPatientDocument(patientId: string, _previous: Docume
   }
   if (parsed.data.visibility === "sensitive_adolescent" && profile.life_stage !== "adolescent") {
     return { status: "error", message: "Sensitive adolescent documents can only be added to an adolescent profile." };
+  }
+  const docQuota = await checkPatientQuota(supabase, user.id, parsed.data.patientId, "document");
+  if (!docQuota.allowed) {
+    return { status: "error", message: `Care Free supports up to ${docQuota.limit} uploaded documents per profile (25 MB). Upgrade to Family Plus in Billing & Plans for 5 GB encrypted storage.` };
   }
 
   const storagePath = `${parsed.data.patientId}/${parsed.data.visibility}/${randomUUID()}.${documentMimeTypes[file.type as keyof typeof documentMimeTypes]}`;
