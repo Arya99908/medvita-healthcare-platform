@@ -248,6 +248,8 @@ export function seed(): DemoData {
         p.id === "child"
           ? [
               ["Weight", (7.6 + i * 0.025).toFixed(2), "kg"],
+              ["Height", (67.8 + i * 0.09).toFixed(1), "cm"],
+              ["Temperature", (36.6 + (i % 3) * 0.1).toFixed(1), "°C"],
               ["Feeding", String(100 + (i % 3) * 10), "ml"],
               ["Sleep", String(13 + (i % 2)), "hours"],
             ]
@@ -506,11 +508,19 @@ export function seed(): DemoData {
     value: "Sits with support",
     notes: "Caregiver observation; not a developmental assessment.",
   });
-  add("child", "observation", "Height", TODAY, { value: "69", unit: "cm" });
-  add("child", "observation", "Head circumference", TODAY, {
-    value: "43",
-    unit: "cm",
-  });
+  for (const [title, date, value] of [
+    ["Height", TODAY, "69.0"],
+    ["Head circumference", "2026-11-10", "42.7"],
+    ["Head circumference", "2026-11-15", "42.9"],
+    ["Head circumference", TODAY, "43.0"],
+  ]) {
+    add("child", "observation", title, date, { value, unit: "cm" });
+  }
+  for (let i = 0; i < 5; i++) {
+    const wDate = `2026-11-${String(15 + i).padStart(2, "0")}`;
+    add("elder", "administration", "Amlodipine", wDate, { time: "08:00", status: "Taken", caregiver: "Kavya Sharma" });
+    add("adult", "administration", "Cholecalciferol", wDate, { time: "08:00", status: "Taken", caregiver: "Self" });
+  }
   add("child-school", "observation", "Vaccination", "2026-10-28", {
     value: "Routine school-age vaccine visit recorded",
     notes: "Confirm schedule with the paediatrician.",
@@ -518,6 +528,14 @@ export function seed(): DemoData {
   add("child-school", "observation", "Milestone", "2026-11-18", {
     value: "Enjoys school sports and outdoor play",
     notes: "Fictional family observation; not a developmental assessment.",
+  });
+  add("teen", "observation", "Menstrual cycle", "2026-10-08", {
+    value: "Period start",
+    end: "2026-10-12",
+    flow: "Moderate",
+    cycle: "28",
+    notes: "Prior cycle baseline.",
+    private: "true",
   });
   add("teen", "observation", "Menstrual cycle", "2026-11-05", {
     value: "Period start",

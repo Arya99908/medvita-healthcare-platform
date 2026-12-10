@@ -128,27 +128,98 @@ export function Chart({
 
   if (!points.length)
     return (
-      <Empty
-        text={`No ${kind.toLowerCase()} data in this date range. Record the associated measurement or activity to start a trend.`}
-      />
+      <div className="chart chart-empty-state">
+        <svg viewBox="0 0 640 160" role="img" aria-label={`Empty ${kind} trend chart`}>
+          {[0, 1, 2].map((i) => (
+            <line
+              key={i}
+              x1="48"
+              y1={36 + i * 44}
+              x2="592"
+              y2={36 + i * 44}
+              stroke="var(--line)"
+              strokeDasharray="4 5"
+            />
+          ))}
+        </svg>
+        <Empty
+          text={`No ${kind.toLowerCase()} data in this date range. Record the associated measurement or activity to start a trend.`}
+        />
+      </div>
     );
   const allNumeric = hasDiastolic
     ? [...points, ...(diastolicPoints as number[])]
     : points;
-  const min = Math.min(...allNumeric) * 0.92,
-    max = Math.max(...allNumeric) * 1.05;
-  const parsedPoints = points.map((v, i) => ({
-    x: 45 + (i * 550) / Math.max(points.length - 1, 1),
-    y: 160 - ((v - min) / (max - min || 1)) * 125,
-    diastolicY: hasDiastolic
-      ? 160 - (((diastolicPoints[i] as number) - min) / (max - min || 1)) * 125
-      : null,
-    value: v,
-    entry: rows[i],
-  }));
-  const coords = parsedPoints.map((p) => `${p.x},${p.y}`);
+  const rawMin = Math.min(...allNumeric);
+  const rawMax = Math.max(...allNumeric);
+  const isCountSeries = [
+    "Symptom frequency",
+    "Medication adherence",
+    "Wellness progress",
+  ].includes(kind);
+  const isFineStep =
+    kind === "Weight" || kind === "Temperature" || kind === "Sleep" || rawMax - rawMin <= 4;
+
+  // Compute distinct, nicely padded Y-axis domain bounds so ticks never duplicate rounded integers.
+  let min = rawMin;
+  let max = rawMax;
+  if (isCountSeries) {
+    min = 0;
+    const ceilMax = Math.max(3, Math.ceil(rawMax));
+    max = ceilMax % 3 === 0 ? ceilMax : ceilMax + (3 - (ceilMax % 3));
+  } else {
+    const pad = Math.max(isFineStep ? 0.6 : 3, (rawMax - rawMin) * 0.14);
+    min = Math.max(0, rawMin - pad);
+    max = rawMax + pad;
+    if (max - min < (isFineStep ? 1.5 : 6)) {
+      const mid = (rawMin + rawMax) / 2;
+      min = Math.max(0, mid - (isFineStep ? 1.2 : 4));
+      max = mid + (isFineStep ? 1.2 : 4);
+    }
+  }
+
+  const tickPrecision = isCountSeries
+    ? 0
+    : isFineStep && max - min < 12
+      ? 1
+      : 0;
+  const ticks = [0, 1, 2, 3].map((i) => {
+    const raw = max - ((max - min) * i) / 3;
+    return isCountSeries ? Math.round(raw) : Number(raw.toFixed(tickPrecision));
+  });
+
+  // Proportional time-axis placement so uneven gaps (e.g. 11 Nov -> 18 Nov -> 19 Nov) render truthfully.
+  const dayTimes = rows.map((r) => Date.parse(`${r.date.slice(0, 10)}T12:00:00Z`));
+  const firstDay = dayTimes[0] ?? 0;
+  const lastDay = dayTimes[dayTimes.length - 1] ?? firstDay;
+  const timeSpan = lastDay - firstDay;
+
+  const plotLeft = 56;
+  const plotRight = 596;
+  const plotTop = 30;
+  const plotBottom = 180;
+  const plotHeight = plotBottom - plotTop;
+
+  const parsedPoints = points.map((v, i) => {
+    const x =
+      rows.length === 1
+        ? (plotLeft + plotRight) / 2
+        : timeSpan > 0
+          ? plotLeft + ((dayTimes[i] - firstDay) / timeSpan) * (plotRight - plotLeft)
+          : plotLeft + (i * (plotRight - plotLeft)) / Math.max(points.length - 1, 1);
+    return {
+      x,
+      y: plotBottom - ((v - min) / (max - min || 1)) * plotHeight,
+      diastolicY: hasDiastolic
+        ? plotBottom - (((diastolicPoints[i] as number) - min) / (max - min || 1)) * plotHeight
+        : null,
+      value: v,
+      entry: rows[i],
+    };
+  });
+  const coords = parsedPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
   const diastolicCoords = hasDiastolic
-    ? parsedPoints.map((p) => `${p.x},${p.diastolicY}`)
+    ? parsedPoints.map((p) => `${p.x.toFixed(1)},${(p.diastolicY as number).toFixed(1)}`)
     : [];
   const activeReading = hoverIdx !== null ? parsedPoints[hoverIdx] : parsedPoints[parsedPoints.length - 1];
   const latestVal = points[points.length - 1];
@@ -252,7 +323,7 @@ export function Chart({
       </div>
 
       <svg
-        viewBox="0 0 640 205"
+        viewBox="0 0 640 232"
         role="img"
         tabIndex={0}
         aria-label={`${kind} trend: ${rows.map((e) => `${e.date}: ${e.value}`).join(", ")}. Use left and right arrow keys to inspect individual readings.`}
@@ -268,44 +339,63 @@ export function Chart({
             <stop offset="100%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.0" />
           </linearGradient>
         </defs>
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i}>
-            <line
-              x1="45"
-              y1={35 + i * 42}
-              x2="610"
-              y2={35 + i * 42}
-              stroke="var(--line)"
-              strokeDasharray="4 5"
-            />
-            <text x="3" y={39 + i * 42}>
-              {(max - ((max - min) * i) / 3).toFixed(kind === "Weight" ? 1 : 0)}
-            </text>
-          </g>
-        ))}
-        <polygon
-          points={`45,165 ${coords.join(" ")} ${coords.at(-1)?.split(",")[0]},165`}
-          fill={`url(#${gradientId})`}
-        />
-        <polyline
-          points={coords.join(" ")}
-          fill="none"
-          stroke="var(--rose, #d94670)"
-          strokeWidth="2.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {hasDiastolic && (
-          <polyline
-            className="bp-diastolic-line"
-            points={diastolicCoords.join(" ")}
-            fill="none"
-            stroke="var(--teal, #0d9488)"
-            strokeWidth="2.4"
-            strokeDasharray="6 4"
-            strokeLinecap="butt"
-            strokeLinejoin="round"
+        {[0, 1, 2, 3].map((i) => {
+          const gridY = plotTop + (i * plotHeight) / 3;
+          return (
+            <g key={i}>
+              <line
+                x1={plotLeft}
+                y1={gridY}
+                x2={plotRight}
+                y2={gridY}
+                stroke="var(--line)"
+                strokeDasharray="4 5"
+              />
+              <text x="6" y={gridY + 4}>
+                {ticks[i]}
+              </text>
+            </g>
+          );
+        })}
+        {parsedPoints.length === 1 && (
+          <line
+            x1={plotLeft}
+            y1={parsedPoints[0].y}
+            x2={plotRight}
+            y2={parsedPoints[0].y}
+            stroke="var(--rose, #d94670)"
+            strokeOpacity="0.28"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
           />
+        )}
+        {parsedPoints.length > 1 && (
+          <>
+            <polygon
+              points={`${parsedPoints[0].x.toFixed(1)},${plotBottom + 6} ${coords.join(" ")} ${parsedPoints[parsedPoints.length - 1].x.toFixed(1)},${plotBottom + 6}`}
+              fill={`url(#${gradientId})`}
+            />
+            <polyline
+              points={coords.join(" ")}
+              fill="none"
+              stroke="var(--rose, #d94670)"
+              strokeWidth="2.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {hasDiastolic && (
+              <polyline
+                className="bp-diastolic-line"
+                points={diastolicCoords.join(" ")}
+                fill="none"
+                stroke="var(--teal, #0d9488)"
+                strokeWidth="2.4"
+                strokeDasharray="6 4"
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+              />
+            )}
+          </>
         )}
 
         {/* Interactive hover tracking crosshair & glowing halo */}
@@ -313,9 +403,9 @@ export function Chart({
           <g className="chart-interactive-tracker" pointerEvents="none">
             <line
               x1={activeReading.x}
-              y1="22"
+              y1={plotTop - 8}
               x2={activeReading.x}
-              y2="168"
+              y2={plotBottom + 8}
               stroke="var(--rose)"
               strokeWidth="1.5"
               strokeDasharray="3 3"
@@ -339,7 +429,7 @@ export function Chart({
             />
             {/* Dynamic floating tooltip anchored to coordinate */}
             <g
-              transform={`translate(${Math.min(Math.max(activeReading.x, 70), 570)}, ${Math.max(activeReading.y - 36, 26)})`}
+              transform={`translate(${Math.min(Math.max(activeReading.x, 76), 564)}, ${Math.max(activeReading.y - 34, 24)})`}
             >
               <rect
                 x="-58"
@@ -374,7 +464,7 @@ export function Chart({
               key={i}
               cx={pt.x}
               cy={pt.y}
-              r={isPointActive ? "6.5" : "4.5"}
+              r={isPointActive ? "6.5" : parsedPoints.length === 1 ? "6" : "4.5"}
               fill="var(--surface)"
               stroke="var(--rose, #d94670)"
               strokeWidth={isPointActive ? "3.5" : "2.5"}
@@ -387,16 +477,27 @@ export function Chart({
             </circle>
           );
         })}
-        {rows
-          .filter((_, i) => i % Math.max(1, Math.ceil(rows.length / 6)) === 0)
-          .map((e) => (
+        {parsedPoints.length === 1 && (
+          <text
+            x={(plotLeft + plotRight) / 2}
+            y={Math.max(parsedPoints[0].y - 16, plotTop + 14)}
+            textAnchor="middle"
+            className="chart-single-label"
+          >
+            Single reading: {rows[0].value} {rows[0].unit} · Log more observations for a trend curve
+          </text>
+        )}
+        {parsedPoints
+          .filter((_, i) => i === 0 || i === parsedPoints.length - 1 || i % Math.max(1, Math.ceil(parsedPoints.length / 5)) === 0)
+          .filter((pt, idx, arr) => idx === 0 || Math.abs(pt.x - arr[idx - 1].x) >= 62)
+          .map((pt) => (
             <text
-              key={e.id}
-              x={45 + (rows.indexOf(e) * 550) / Math.max(rows.length - 1, 1)}
-              y="193"
+              key={pt.entry.id}
+              x={pt.x}
+              y="214"
               textAnchor="middle"
             >
-              {dateLabel(e.date)}
+              {dateLabel(pt.entry.date)}
             </text>
           ))}
       </svg>

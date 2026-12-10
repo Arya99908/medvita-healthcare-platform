@@ -1629,13 +1629,16 @@ html.dark, body.dark, .app.dark {
 .app .care-pulse-icon.amber { background: var(--amber-soft); color: var(--amber); }
 .app .metric-value-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
+  width: 100%;
+  min-width: 0;
 }
 .app .metric-sparkline {
-  width: 78px;
-  height: 28px;
+  width: 60px;
+  height: 24px;
   color: var(--rose);
   flex-shrink: 0;
   opacity: 0.9;
@@ -1747,7 +1750,24 @@ html.dark, body.dark, .app.dark {
     grid-template-columns: 1fr;
   }
   .app .chart-stats-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .app .chart-stat-pill {
+    padding: 6px 8px;
+  }
+  .app .chart-stat-pill span {
+    font-size: 9px;
+  }
+  .app .chart-stat-pill strong {
+    font-size: 11px;
+  }
+  .app .chart svg {
+    min-height: 175px;
+  }
+  .app .chart text {
+    font-size: 12px;
   }
 }
 .app .metric-grid {
@@ -1760,6 +1780,7 @@ html.dark, body.dark, .app.dark {
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 8px;
   justify-content: flex-start;
   text-align: left;
@@ -1869,12 +1890,14 @@ html.dark, body.dark, .app.dark {
 }
 .app .metric strong {
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.12;
   letter-spacing: -0.03em;
   font-weight: 650;
   white-space: nowrap;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  min-width: 0;
   margin: 2px 0 4px;
 }
 .app .metric strong small {
@@ -2044,24 +2067,24 @@ html.dark, body.dark, .app.dark {
 }
 
 .app .chart.scroll-pop-chart.chart-visible polyline:not(.bp-diastolic-line) {
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  animation: draw-chart-line 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 0;
+  animation: fade-chart-area 0.45s ease-out forwards;
 }
 .app .chart.scroll-pop-chart.chart-visible polyline.bp-diastolic-line {
   stroke-dasharray: 6 4;
   stroke-dashoffset: 0;
-  animation: none;
+  animation: fade-chart-area 0.45s ease-out forwards;
 }
 
 .app .chart.scroll-pop-chart.chart-visible polygon {
   opacity: 0;
-  animation: fade-chart-area 0.9s ease-out 0.3s forwards;
+  animation: fade-chart-area 0.45s ease-out forwards;
 }
 
 .app .chart.scroll-pop-chart.chart-visible .chart-point {
   opacity: 0;
-  animation: pop-chart-point 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: fade-chart-area 0.45s ease-out forwards;
 }
 
 @keyframes draw-chart-line {
@@ -2095,9 +2118,10 @@ html.dark, body.dark, .app.dark {
 /* Live Interactive Readout Banner */
 .app .chart-live-readout {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   padding: 8px 14px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -2112,12 +2136,14 @@ html.dark, body.dark, .app.dark {
 .app .readout-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .app .readout-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 650;
   color: var(--rose-dark);
@@ -2149,11 +2175,13 @@ html.dark, body.dark, .app.dark {
   font-size: 11.5px;
   color: var(--muted);
   font-weight: 550;
+  white-space: nowrap;
 }
 .app .readout-data {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 .app .readout-value {
   font-family: var(--font-mono);
@@ -2161,6 +2189,7 @@ html.dark, body.dark, .app.dark {
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .app .readout-source {
   font-size: 10.5px;
@@ -2170,9 +2199,20 @@ html.dark, body.dark, .app.dark {
 .app .chart svg {
   width: 100%;
   height: auto;
-  max-height: 270px;
+  min-height: 175px;
+  max-height: 290px;
   overflow: visible;
   cursor: crosshair;
+}
+.app .chart-empty-state {
+  display: grid;
+  gap: 8px;
+}
+.app .chart-empty-state svg {
+  min-height: 120px;
+  max-height: 150px;
+  cursor: default;
+  opacity: 0.72;
 }
 .app .chart-point {
   cursor: pointer;
@@ -2200,10 +2240,31 @@ html.dark, body.dark, .app.dark {
   animation: halo-expand 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 .app .chart text {
-  font-size: 9.5px;
+  font-size: 11px;
   fill: var(--muted);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+.app .chart .chart-single-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 550;
+  fill: var(--muted);
+}
+.app .chart-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+  gap: 22px;
+  align-items: start;
+}
+.app .chart-hero-grid.chart-hero-reversed {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
+}
+@media (max-width: 1020px) {
+  .app .chart-hero-grid,
+  .app .chart-hero-grid.chart-hero-reversed {
+    grid-template-columns: 1fr;
+  }
 }
 .app .chart details {
   border-top: 1px solid var(--line);

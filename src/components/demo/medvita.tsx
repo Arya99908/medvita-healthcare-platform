@@ -879,6 +879,7 @@ export default function Medvita() {
       }
     >
       <Chart
+        key={`${p.id}-${kind}-${range}`}
         entries={kind === "Menstrual cycle duration" ? all : shared}
         kind={kind}
         days={range}
@@ -1130,7 +1131,7 @@ export default function Medvita() {
                     {e?.value || "Recorded"} <small>{e?.unit}</small>
                   </strong>
                   {hasSpark && (
-                    <svg className="metric-sparkline" viewBox="0 0 84 28" aria-hidden="true">
+                    <svg className="metric-sparkline" width="60" height="24" viewBox="0 0 84 28" aria-hidden="true">
                       <polyline
                         points={sparkPoints}
                         fill="none"
@@ -1527,7 +1528,7 @@ export default function Medvita() {
             ))}
           </div>
         </div>
-        <div className="two-col">
+        <div className="chart-hero-grid">
           {chartPanel(
             isChildProfile(target)
               ? "Weight"
@@ -2018,7 +2019,7 @@ export default function Medvita() {
             </button>
           ))}
         </div>
-        <div className="two-col">
+        <div className="chart-hero-grid chart-hero-reversed">
           <Panel title={p.name} subtitle={`${p.age} · ${p.conditions}`}>
             <p>Allergies: {p.allergies}</p>
             <p>History: {p.history}</p>
