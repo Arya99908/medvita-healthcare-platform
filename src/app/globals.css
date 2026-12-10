@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-:root { color-scheme: light; --ink:#183c39; --muted:#71847e; --line:#e5ece8; --paper:#fff; --canvas:#f4f7f5; --teal:#187d70; --deep:#145e55; --mint:#e9f4ee; --font-scale:1; font-size:calc(16px * var(--font-scale)); }
+:root { color-scheme: light; --ink:#183c39; --muted:#52645e; --line:#d5e0da; --paper:#fff; --canvas:#f4f7f5; --teal:#0b6e62; --deep:#09544b; --mint:#e9f4ee; --font-scale:1; font-size:calc(16px * var(--font-scale)); }
 * { box-sizing:border-box; }
 html { min-width:320px; scroll-behavior:smooth; }
 body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,"DM Sans",sans-serif; line-height:1.5; }
 button,input,select,textarea { font:inherit; }
 button { color:inherit; }
-.site-copyright-footer { width:100%; margin-top:28px; padding:16px clamp(16px,4vw,54px); border-top:1px solid #e5ece8; background:#fff; color:#71847e; }
+.site-copyright-footer { width:100%; margin-top:28px; padding:16px clamp(16px,4vw,54px); border-top:1px solid #dce5df; background:#fff; color:#4c5e58; }
 .site-copyright-footer p { max-width:1260px; margin:0 auto; text-align:center; font-size:calc(var(--font-scale)*.68rem); line-height:1.6; }
 select { cursor:pointer; color-scheme:light; }
 select option, select optgroup { background-color:#ffffff; color:#183c39; }

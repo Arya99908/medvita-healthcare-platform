@@ -24,6 +24,7 @@ import {
   Leaf,
   Menu,
   MessageSquare,
+  Pause,
   Phone,
   Play,
   Plus,
@@ -76,7 +77,9 @@ import {
 import {
   isPrivate,
   inRange,
+  measurementRows,
   medicationActive,
+  numericValue,
   upcomingEvents,
   validDemoData,
 } from "@/lib/demo/selectors";
@@ -360,6 +363,8 @@ function PatientProfileDropdown({
 
 export default function Medvita() {
   const generation = useRef(0);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useSyncExternalStore(
     subscribeViewport,
     () => window.matchMedia("(max-width: 700px)").matches,
@@ -367,6 +372,7 @@ export default function Medvita() {
   );
   const [storageError, setStorageError] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [orbitPaused, setOrbitPaused] = useState(false);
   const [data, setData] = useState<DemoData | null>(null);
   const [section, setSection] = useState("Overview");
   const [mobile, setMobile] = useState(false);
@@ -493,10 +499,32 @@ export default function Medvita() {
       if (e.key === "Escape") {
         setMobile(false);
         setSearchOpen(false);
+      } else if (
+        (e.key === "k" && (e.metaKey || e.ctrlKey)) ||
+        (e.key === "/" &&
+          !(e.target instanceof HTMLInputElement) &&
+          !(e.target instanceof HTMLTextAreaElement) &&
+          !(e.target instanceof HTMLSelectElement))
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
+      }
+    };
+    const onOutsideClick = (e: MouseEvent) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(e.target as Node)
+      ) {
+        setSearchOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onOutsideClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onOutsideClick);
+    };
   }, []);
   if (!data)
     return (
@@ -640,6 +668,18 @@ export default function Medvita() {
       e.category === "administration" &&
       e.date === TODAY &&
       e.status === "Taken",
+  ).length;
+  const scheduledDosesToday = meds
+    .filter((m) => medicationActive(m))
+    .reduce(
+      (sum, m) => sum + (m.time || "08:00").split(",").filter(Boolean).length,
+      0,
+    );
+  const pendingTasks = shared.filter(
+    (e) => e.category === "task" && e.status === "Pending",
+  );
+  const completedTasksCount = shared.filter(
+    (e) => e.category === "task" && e.status === "Completed",
   ).length;
   const dose = (med: Entry, time: string, status: string) => {
     const id = `dose-${med.id}-${TODAY}-${time}`;
@@ -898,7 +938,16 @@ export default function Medvita() {
               </div>
             </div>
           </div>
-          <div className="care-orbit" role="region" aria-label="Family care circle and vitality pulse">
+          <div className={`care-orbit ${orbitPaused ? "orbit-paused" : ""}`} role="region" aria-label="Family care circle and vitality pulse">
+            <button
+              type="button"
+              className="orbit-motion-toggle"
+              onClick={() => setOrbitPaused((v) => !v)}
+              aria-label={orbitPaused ? "Resume care circle animation" : "Pause care circle animation"}
+            >
+              {orbitPaused ? <Play size={12} /> : <Pause size={12} />}
+              {orbitPaused ? "Play" : "Pause"}
+            </button>
             {/* Concentric orbit tracks */}
             <div className="orbit-ring ring-outer" />
             <div className="orbit-ring ring-inner" />
@@ -953,6 +1002,36 @@ export default function Medvita() {
             </div>
           </div>
         </div>
+        <div className="care-pulse-strip" role="region" aria-label="Today's care summary">
+          <button type="button" className="care-pulse-item" onClick={() => go("Medications")}>
+            <span className="care-pulse-icon teal"><Pill size={16} /></span>
+            <span>
+              <strong>{scheduledDosesToday ? `${taken} of ${scheduledDosesToday}` : "0"} doses</strong>
+              <small>Taken today</small>
+            </span>
+          </button>
+          <button type="button" className="care-pulse-item" onClick={() => go("Caregiver Management")}>
+            <span className="care-pulse-icon lavender"><ClipboardList size={16} /></span>
+            <span>
+              <strong>{pendingTasks.length} pending</strong>
+              <small>{completedTasksCount} tasks completed</small>
+            </span>
+          </button>
+          <button type="button" className="care-pulse-item" onClick={() => go("Medical Calendar")}>
+            <span className="care-pulse-icon rose"><CalendarDays size={16} /></span>
+            <span>
+              <strong>{sharedEvents[0] ? dateLabel(sharedEvents[0].date) : "None"}</strong>
+              <small>{sharedEvents[0]?.title || "No upcoming visits"}</small>
+            </span>
+          </button>
+          <button type="button" className="care-pulse-item" onClick={() => go("Notifications")}>
+            <span className="care-pulse-icon amber"><Bell size={16} /></span>
+            <span>
+              <strong>{unread} unread</strong>
+              <small>In-app notices</small>
+            </span>
+          </button>
+        </div>
         <div className="metric-grid">
           {(p.id === "child"
             ? ["Weight", "Feeding", "Sleep", "Height"]
@@ -970,6 +1049,24 @@ export default function Medvita() {
                 ]
           ).map((kind, i) => {
             const e = latest(kind);
+            const series = measurementRows(all, kind, 14);
+            const vals = series.map((row) => numericValue(row)!);
+            const hasSpark = vals.length >= 2;
+            const sparkMin = hasSpark ? Math.min(...vals) : 0;
+            const sparkMax = hasSpark ? Math.max(...vals) : 1;
+            const sparkPoints = hasSpark
+              ? vals
+                  .map((v, idx) => {
+                    const x = (idx * 84) / Math.max(vals.length - 1, 1);
+                    const y = 24 - ((v - sparkMin) / (sparkMax - sparkMin || 1)) * 20;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                  })
+                  .join(" ")
+              : "";
+            const delta =
+              hasSpark
+                ? Number((vals[vals.length - 1] - vals[vals.length - 2]).toFixed(1))
+                : null;
             return (
               <button
                 className="metric"
@@ -985,15 +1082,34 @@ export default function Medvita() {
                   </span>
                   <span className="metric-status-pill">
                     <span className={`live-pulse-dot ${i === 0 ? "rose" : i === 1 ? "lavender" : ""}`} />
-                    {i === 0 ? "Sample" : i === 1 ? "Recorded" : i === 2 ? "Sample" : "Recorded"}
+                    {e ? dateLabel(e.date) : "Sample"}
                   </span>
                 </div>
                 <span className="metric-label">{kind}</span>
-                <strong>
-                  {e?.value || "Recorded"} <small>{e?.unit}</small>
-                </strong>
+                <div className="metric-value-row">
+                  <strong>
+                    {e?.value || "Recorded"} <small>{e?.unit}</small>
+                  </strong>
+                  {hasSpark && (
+                    <svg className="metric-sparkline" viewBox="0 0 84 28" aria-hidden="true">
+                      <polyline
+                        points={sparkPoints}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
                 <span className="metric-foot">
-                  <span>Latest observation</span> <ChevronRight size={14} />
+                  <span>
+                    {delta !== null
+                      ? `${delta > 0 ? `+${delta}` : delta === 0 ? "Steady" : delta} vs previous`
+                      : "Latest observation"}
+                  </span>
+                  <ChevronRight size={14} />
                 </span>
               </button>
             );
@@ -1123,27 +1239,44 @@ export default function Medvita() {
             </Panel>
             <Panel
               title="Pending care tasks"
+              subtitle={
+                pendingTasks.length
+                  ? `${pendingTasks.length} pending · ${completedTasksCount} completed`
+                  : "All listed tasks complete"
+              }
               action={
                 <MoreButton onClick={() => go("Caregiver Management")}>
                   View tasks
                 </MoreButton>
               }
             >
-              {shared
-                .filter((e) => e.category === "task" && e.status === "Pending")
-                .map((e) => (
-                  <button
-                    className="appointment"
-                    key={e.id}
-                    onClick={() => go("Caregiver Management")}
-                  >
-                    <ClipboardList size={17} />
-                    <span>
-                      {e.title}
-                      <small>{e.caregiver}</small>
-                    </span>
-                  </button>
-                ))}
+              {pendingTasks.length ? (
+                pendingTasks.map((e) => (
+                  <div className="overview-task-row" key={e.id}>
+                    <button
+                      type="button"
+                      className="check-box"
+                      aria-label={`Mark ${e.title} completed`}
+                      onClick={() => patch(e, { status: "Completed" })}
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="appointment"
+                      onClick={() => go("Caregiver Management")}
+                    >
+                      <ClipboardList size={17} />
+                      <span>
+                        {e.title}
+                        <small>{e.caregiver}</small>
+                      </span>
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="empty">No pending care tasks for {p.name.split(" ")[0]}.</p>
+              )}
             </Panel>
             <Panel title="Small steps, lasting wellbeing">
               <Leaf className="teal" />
@@ -2176,9 +2309,10 @@ export default function Medvita() {
             <strong>{section}</strong>
           </div>
           <div className="topbar-right">
-            <div className="global-search">
+            <div className="global-search" ref={searchBoxRef}>
               <Search size={17} />
               <input
+                ref={searchInputRef}
                 aria-label="Search records and navigation"
                 value={search}
                 onFocus={() => setSearchOpen(true)}
@@ -2188,6 +2322,7 @@ export default function Medvita() {
                 }}
                 placeholder="Search workspace…"
               />
+              {!search && <kbd className="search-kbd" aria-hidden="true">⌘K</kbd>}
               {search && (
                 <button
                   className="icon-button"
@@ -2406,7 +2541,9 @@ export default function Medvita() {
               text={`${section}. ${p.name}. ${p.age}. ${p.conditions}. Fictional demonstration profile.`}
               onTranscript={setSearch}
             />
-            {content}
+            <div key={`${p.id}-${section}`} className="view-stage">
+              {content}
+            </div>
           </DemoBoundary>
           <footer className="page-footer">
             <span>

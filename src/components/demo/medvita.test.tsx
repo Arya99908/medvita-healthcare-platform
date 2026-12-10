@@ -174,4 +174,32 @@ describe("live MedVita prototype controls", () => {
       expect(saved.entries.some((entry: { title: string; value: string }) => entry.title === "Blood pressure" && entry.value === "128/80")).toBe(true);
     });
   });
+
+  it("supports overview care pulse strip, task quick-complete, orbit pause toggle, slash search, and keyboard chart scrubbing", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+
+    expect(screen.getByRole("region", { name: "Today's care summary" })).toBeTruthy();
+
+    const pauseBtn = screen.getByRole("button", { name: "Pause care circle animation" });
+    await user.click(pauseBtn);
+    expect(screen.getByRole("button", { name: "Resume care circle animation" })).toBeTruthy();
+
+    const taskCheckboxes = screen.getAllByRole("button", { name: /^Mark .* completed$/ });
+    expect(taskCheckboxes.length).toBeGreaterThan(0);
+    await user.click(taskCheckboxes[0]);
+    await waitFor(() => expect(screen.queryAllByRole("button", { name: /^Mark .* completed$/ }).length).toBeLessThan(taskCheckboxes.length));
+
+    await user.keyboard("/");
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Search records and navigation" }));
+
+    await user.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "Analytics & Reports" }));
+    expect(await screen.findByText("Avg systolic")).toBeTruthy();
+    const chartSvg = container.querySelector<SVGSVGElement>(".interactive-chart-svg");
+    expect(chartSvg).toBeTruthy();
+    chartSvg!.focus();
+    await user.keyboard("{Home}{ArrowRight}");
+    expect(screen.getByText("Selected Point")).toBeTruthy();
+  });
 });

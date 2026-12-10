@@ -110,6 +110,19 @@ export function Chart({
   rows = measurementRows(rows, kind, days);
 
   const points = rows.map((e) => numericValue(e)!);
+  const diastolicPoints =
+    kind === "Blood pressure"
+      ? rows.map((e) => {
+          const parts = (e.value || "").trim().split("/");
+          return parts.length === 2 && Number.isFinite(Number(parts[1]))
+            ? Number(parts[1])
+            : null;
+        })
+      : [];
+  const hasDiastolic =
+    kind === "Blood pressure" &&
+    diastolicPoints.length === rows.length &&
+    diastolicPoints.every((v) => v !== null);
   const gradientId = `chart-gradient-${useId().replace(/:/g, "")}`;
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -119,16 +132,30 @@ export function Chart({
         text={`No ${kind.toLowerCase()} data in this date range. Record the associated measurement or activity to start a trend.`}
       />
     );
-  const min = Math.min(...points) * 0.93,
-    max = Math.max(...points) * 1.04;
+  const allNumeric = hasDiastolic
+    ? [...points, ...(diastolicPoints as number[])]
+    : points;
+  const min = Math.min(...allNumeric) * 0.92,
+    max = Math.max(...allNumeric) * 1.05;
   const parsedPoints = points.map((v, i) => ({
     x: 45 + (i * 550) / Math.max(points.length - 1, 1),
     y: 160 - ((v - min) / (max - min || 1)) * 125,
+    diastolicY: hasDiastolic
+      ? 160 - (((diastolicPoints[i] as number) - min) / (max - min || 1)) * 125
+      : null,
     value: v,
     entry: rows[i],
   }));
   const coords = parsedPoints.map((p) => `${p.x},${p.y}`);
+  const diastolicCoords = hasDiastolic
+    ? parsedPoints.map((p) => `${p.x},${p.diastolicY}`)
+    : [];
   const activeReading = hoverIdx !== null ? parsedPoints[hoverIdx] : parsedPoints[parsedPoints.length - 1];
+  const latestVal = points[points.length - 1];
+  const avgVal = points.reduce((sum, v) => sum + v, 0) / points.length;
+  const minVal = Math.min(...points);
+  const maxVal = Math.max(...points);
+  const precision = kind === "Weight" || kind === "Temperature" ? 1 : 0;
 
   const handlePointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -150,6 +177,26 @@ export function Chart({
     setHoverIdx(null);
   };
 
+  const handleChartKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (!parsedPoints.length) return;
+    const current = hoverIdx ?? parsedPoints.length - 1;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setHoverIdx(Math.max(0, current - 1));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setHoverIdx(Math.min(parsedPoints.length - 1, current + 1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setHoverIdx(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setHoverIdx(parsedPoints.length - 1);
+    } else if (e.key === "Escape") {
+      setHoverIdx(null);
+    }
+  };
+
   return (
     <div
       className="chart scroll-pop-chart chart-visible"
@@ -158,8 +205,28 @@ export function Chart({
         <small>Private personal history · excluded from shared reports</small>
       )}
       {kind === "Blood pressure" && (
-        <small>Systolic trend · full readings in measurement data</small>
+        <div className="chart-bp-legend">
+          <span><i className="bp-dot systolic" /> Systolic</span>
+          {hasDiastolic && <span><i className="bp-dot diastolic" /> Diastolic</span>}
+          <small>Full readings in measurement data</small>
+        </div>
       )}
+
+      {/* Summary Statistics Strip */}
+      <div className="chart-stats-strip">
+        <div className="chart-stat-pill">
+          <span>Latest</span>
+          <strong>{rows[rows.length - 1]?.value ?? latestVal.toFixed(precision)} {rows[0]?.unit}</strong>
+        </div>
+        <div className="chart-stat-pill">
+          <span>{hasDiastolic ? "Avg systolic" : "Average"}</span>
+          <strong>{avgVal.toFixed(precision)} {rows[0]?.unit}</strong>
+        </div>
+        <div className="chart-stat-pill">
+          <span>Range ({rows.length})</span>
+          <strong>{minVal.toFixed(precision)}–{maxVal.toFixed(precision)} {rows[0]?.unit}</strong>
+        </div>
+      </div>
 
       {/* Live Interactive Readout Banner */}
       <div className="chart-live-readout" aria-live="polite">
@@ -187,15 +254,17 @@ export function Chart({
       <svg
         viewBox="0 0 640 205"
         role="img"
-        aria-label={`${kind} trend: ${rows.map((e) => `${e.date}: ${e.value}`).join(", ")}`}
+        tabIndex={0}
+        aria-label={`${kind} trend: ${rows.map((e) => `${e.date}: ${e.value}`).join(", ")}. Use left and right arrow keys to inspect individual readings.`}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onKeyDown={handleChartKeyDown}
         className="interactive-chart-svg"
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--rose, #d94670)" stopOpacity="0.22" />
-            <stop offset="60%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="var(--rose, #d94670)" stopOpacity="0.24" />
+            <stop offset="60%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.09" />
             <stop offset="100%" stopColor="var(--lavender, #7c5cbf)" stopOpacity="0.0" />
           </linearGradient>
         </defs>
@@ -226,6 +295,17 @@ export function Chart({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        {hasDiastolic && (
+          <polyline
+            points={diastolicCoords.join(" ")}
+            fill="none"
+            stroke="var(--teal, #0d9488)"
+            strokeWidth="2.4"
+            strokeDasharray="2.5 5.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {/* Interactive hover tracking crosshair & glowing halo */}
         {hoverIdx !== null && activeReading && (

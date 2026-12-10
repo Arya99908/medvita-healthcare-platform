@@ -1074,10 +1074,18 @@ export function EnhancedWellness({
             {dateLabel(TODAY)}.
           </p>
           {period === "Week" && savedGoal && (
-            <progress
-              max={Number(savedGoal.value)}
-              value={Math.min(count, Number(savedGoal.value))}
-            />
+            <div className="wellness-progress-bar">
+              <div className="wellness-progress-meta">
+                <span>Weekly goal progress</span>
+                <strong>
+                  {Math.min(100, Math.round((count / Math.max(1, Number(savedGoal.value))) * 100))}%
+                </strong>
+              </div>
+              <progress
+                max={Number(savedGoal.value)}
+                value={Math.min(count, Number(savedGoal.value))}
+              />
+            </div>
           )}
           <button
             onClick={() =>
