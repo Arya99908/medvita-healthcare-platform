@@ -49,12 +49,13 @@ describe("Shark Tank growth, retention & distribution panels", () => {
     const user = userEvent.setup();
     const onSimulateReplyTaken = vi.fn();
     const toast = vi.fn();
+    const prescribedMed: Entry = { ...sampleMed, status: "Prescribed" };
 
     render(
       <GuardianWhatsAppDigestPanel
         patient={samplePatient}
         caregivers={[{ id: "c-1", patient: "elder", category: "caregiver", title: "Kavya Sharma", phone: "+91 98204 51234", date: "2026-12-10", status: "Active", source: "Demo" }]}
-        meds={[sampleMed]}
+        meds={[prescribedMed]}
         pendingTasksCount={2}
         takenCount={1}
         scheduledCount={2}
@@ -67,7 +68,7 @@ describe("Shark Tank growth, retention & distribution panels", () => {
     await user.click(screen.getByRole("button", { name: /Send Sample WhatsApp Nudge/i }));
     await user.click(screen.getByRole("button", { name: /Simulate Reply: 1 \(Taken\)/i }));
 
-    expect(onSimulateReplyTaken).toHaveBeenCalledWith(sampleMed, "08:00");
+    expect(onSimulateReplyTaken).toHaveBeenCalledWith(prescribedMed, "08:00");
     expect(screen.getByText(/dose logged in timeline without opening the app/i)).toBeTruthy();
   });
 

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Panel, Badge } from "./ui";
 import { TODAY, uid, type Entry, type Patient } from "@/lib/demo/data";
+import { medicationActive } from "@/lib/demo/selectors";
 
 /**
  * Deterministic decorative QR matrix visual for Clinic B2B2C trial passes (zero external scripts/network).
@@ -101,7 +102,7 @@ export function GuardianWhatsAppDigestPanel({
   const recipientLabel = primaryCaregiver
     ? `${primaryCaregiver.title}${primaryCaregiver.phone ? ` (${primaryCaregiver.phone})` : ""}`
     : patient.contact;
-  const activeMed = meds.find((m) => m.status === "Active");
+  const activeMed = meds.find((m) => medicationActive(m)) ?? meds[0];
   const firstSlot = (activeMed?.time || "08:00").split(",")[0]?.trim() || "08:00";
 
   const digestText = [
@@ -160,28 +161,47 @@ export function GuardianWhatsAppDigestPanel({
             Medicines logged: <strong>{takenCount}/{scheduledCount}</strong> · Latest BP:{" "}
             <strong>{latestBp}</strong> · Open tasks: <strong>{pendingTasksCount}</strong>.
           </p>
-          {nudgeOpen && activeMed && (
+          {nudgeOpen && (
             <div className="whatsapp-nudge-thread">
               <span>
-                <strong>Bot prompt:</strong> Did {patient.name.split(" ")[0]} take{" "}
-                <em>{activeMed.title} {activeMed.strength}</em> ({firstSlot})? Reply{" "}
-                <code>1</code> Taken · <code>2</code> Skipped
+                <strong>Bot prompt:</strong>{" "}
+                {activeMed ? (
+                  <>
+                    Did {patient.name.split(" ")[0]} take{" "}
+                    <em>
+                      {activeMed.title} {activeMed.strength}
+                    </em>{" "}
+                    ({firstSlot})? Reply <code>1</code> Taken · <code>2</code> Skipped
+                  </>
+                ) : (
+                  <>
+                    Daily check-in for {patient.name.split(" ")[0]}: any new symptoms or hydration
+                    notes today? Reply <code>1</code> All steady · <code>2</code> Follow up
+                  </>
+                )}
               </span>
               {replySimulated ? (
                 <div className="whatsapp-reply-done">
-                  <CheckCircle2 size={14} /> Caregiver replied <strong>1 (Taken)</strong> — dose
-                  logged in timeline without opening the app.
+                  <CheckCircle2 size={14} /> Caregiver replied{" "}
+                  <strong>{activeMed ? "1 (Taken)" : "1 (All steady)"}</strong> —{" "}
+                  {activeMed
+                    ? "dose logged in timeline without opening the app."
+                    : "daily check-in confirmed."}
                 </div>
               ) : (
                 <button
                   type="button"
                   className="primary"
                   onClick={() => {
-                    onSimulateReplyTaken(activeMed, firstSlot);
+                    if (activeMed) {
+                      onSimulateReplyTaken(activeMed, firstSlot);
+                    } else {
+                      toast(`Simulated caregiver WhatsApp check-in confirmed for ${patient.name}.`);
+                    }
                     setReplySimulated(true);
                   }}
                 >
-                  Simulate Reply: 1 (Taken)
+                  {activeMed ? "Simulate Reply: 1 (Taken)" : "Simulate Reply: 1 (All steady)"}
                 </button>
               )}
             </div>
