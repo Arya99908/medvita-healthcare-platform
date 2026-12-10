@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, ClipboardList, LogOut, ShieldCheck, Stethoscop
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import DoctorProfileForm from "./doctor-profile-form";
+import ClinicPassGenerator from "./clinic-pass-generator";
 
 const stageLabels: Record<string, string> = { infant: "Infant", child: "Child", adolescent: "Adolescent", adult: "Adult", senior: "Senior" };
 
@@ -42,6 +43,10 @@ export default async function DoctorDashboardPage() {
                 : <div className="account-empty-state"><Users size={23} /><strong>No patient profiles are linked</strong><span>Patient or clinic-managed access requests are not available in this prototype. Searching for patient records is disabled.</span></div>}
         </section>
         {profile && <div className="account-status active">Profile status: {profile.verification_status.replaceAll("_", " ")}</div>}
+        <ClinicPassGenerator
+          doctorName={profile?.display_name ?? null}
+          verified={profile?.verification_status === "verified"}
+        />
       </div>
       <aside className="account-side-column"><DoctorProfileForm profile={profile ? { display_name: profile.display_name, specialty: profile.specialty, organisation: profile.organisation, registration_number: verificationDetails?.registration_number ?? "", issuing_jurisdiction: verificationDetails?.issuing_jurisdiction ?? "" } : null} /><div className="account-side-help"><span className="micro-label">PATIENT DEMO</span><p>Switch between the six fictional life stages for a presentation.</p><Link href="/">Open presentation demo <ArrowLeft size={14} /></Link></div></aside>
     </div>

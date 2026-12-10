@@ -319,5 +319,12 @@ html.dark .billing-promo-controls input,body.dark .billing-promo-controls input{
 html.dark .display-preferences>summary,body.dark .display-preferences>summary,html.dark .display-preferences-panel,body.dark .display-preferences-panel{background:#1b1322;border-color:#3c2a48;color:#fdfafd}
 html.dark .display-contrast-toggle,body.dark .display-contrast-toggle,html.dark .display-font-controls,body.dark .display-font-controls,html.dark .display-font-controls button,body.dark .display-font-controls button,html.dark .display-read-aloud,body.dark .display-read-aloud{background:#261b2e;border-color:#493657;color:#fdfafd}
 html.dark .display-contrast-toggle span,body.dark .display-contrast-toggle span,html.dark .display-font-controls>span,body.dark .display-font-controls>span{color:#5eead4}
+.clinic-pass-shell{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.clinic-qr-svg{border:1px solid #cfe2db;border-radius:10px;background:#ffffff;flex-shrink:0}
+.clinic-pass-copy{display:grid;gap:10px}
+.clinic-pass-status{display:grid;gap:3px}
+.clinic-pass-status span{color:#4d6b62;font-size:.82rem}
+.clinic-pass-actions,.handover-history-actions{display:flex;flex-wrap:wrap;gap:8px}
+html.dark .clinic-pass-status span,body.dark .clinic-pass-status span{color:#c4b8ce}
 @media(max-width:1020px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.pricing-grid,.billing-meters{grid-template-columns:1fr}}
+@media(max-width:640px){.pricing-grid,.billing-meters,.clinic-pass-shell{grid-template-columns:1fr}}

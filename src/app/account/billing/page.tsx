@@ -10,7 +10,7 @@ import { signOut } from "../actions";
 export default async function AccountBillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string; cycle?: string }>;
+  searchParams: Promise<{ plan?: string; cycle?: string; code?: string }>;
 }) {
   const params = await searchParams;
   const requestedPlan: PlanTier | undefined =
@@ -19,6 +19,10 @@ export default async function AccountBillingPage({
       : undefined;
   const requestedCycle: BillingCycle | undefined =
     params.cycle === "monthly" || params.cycle === "annual" ? params.cycle : undefined;
+  const requestedCode =
+    params.code && /^[A-Za-z0-9_-]{4,40}$/.test(params.code.trim())
+      ? params.code.trim().toUpperCase()
+      : undefined;
 
   const supabase = await createClient();
   const {
@@ -26,9 +30,15 @@ export default async function AccountBillingPage({
     error: authError,
   } = await supabase.auth.getUser();
   if (authError || !user) {
-    const nextSuffix = requestedPlan
-      ? `?plan=${requestedPlan}&cycle=${requestedCycle ?? "annual"}`
-      : "";
+    const query = new URLSearchParams();
+    if (requestedPlan) {
+      query.set("plan", requestedPlan);
+      query.set("cycle", requestedCycle ?? "annual");
+    }
+    if (requestedCode) {
+      query.set("code", requestedCode);
+    }
+    const nextSuffix = query.toString() ? `?${query.toString()}` : "";
     redirect(`/login?next=${encodeURIComponent(`/account/billing${nextSuffix}`)}`);
   }
 
@@ -85,6 +95,7 @@ export default async function AccountBillingPage({
           docsUsed={docsCount ?? 0}
           initialRequestedPlan={requestedPlan}
           initialRequestedCycle={requestedCycle}
+          initialPromoCode={requestedCode}
         />
       </div>
     </main>

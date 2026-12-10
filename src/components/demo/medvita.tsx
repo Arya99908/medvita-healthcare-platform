@@ -97,6 +97,11 @@ import {
   type PortalModalMode,
   type RegisteredPatientBundle,
 } from "./onboarding-portal";
+import {
+  DoctorClinicPassPanel,
+  GuardianWhatsAppDigestPanel,
+  PartnerLtvRefillPanel,
+} from "./shark-tank-panels";
 import { PLANS } from "@/lib/billing/plans";
 const subscribeViewport = (callback: () => void) => {
   const query = window.matchMedia("(max-width: 700px)");
@@ -1647,6 +1652,11 @@ export default function Medvita() {
         <Panel title="Administration history">
           <EntryList entries={by("administration")} />
         </Panel>
+        <PartnerLtvRefillPanel
+          patient={p}
+          medsCount={meds.filter((m) => medicationActive(m)).length}
+          toast={setToast}
+        />
       </>
     );
   else if (section === "Medical Calendar")
@@ -1914,6 +1924,21 @@ export default function Medvita() {
             </button>
           </Panel>
         </div>
+        <GuardianWhatsAppDigestPanel
+          key={`digest-${p.id}`}
+          patient={p}
+          caregivers={caregivers}
+          meds={meds}
+          pendingTasksCount={pendingTasks.length}
+          takenCount={taken}
+          scheduledCount={scheduledDosesToday}
+          latestBp={latest("Blood pressure")?.value || "Not logged"}
+          onSimulateReplyTaken={(med, time) => {
+            dose(med, time, "Taken");
+            setToast(`Simulated caregiver WhatsApp reply "1 (Taken)" logged for ${med.title}.`);
+          }}
+          toast={setToast}
+        />
         <Panel
           title="Daily care tasks"
           action={
@@ -2032,6 +2057,7 @@ export default function Medvita() {
                 : "Blood pressure",
           )}
         </div>
+        <DoctorClinicPassPanel key={`pass-${p.id}`} patient={p} toast={setToast} />
         <Panel title="Current medication list">{medList()}</Panel>
         <Panel title="Clinical timeline">
           <EntryList

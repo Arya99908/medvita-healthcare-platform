@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { useActionState, useState } from "react";
+import { Check, Copy, Download, Share2 } from "lucide-react";
 import LocalDateTime from "@/components/local-date-time";
 import { createCaregiverHandover, type CareLogFormState } from "./actions";
 
@@ -21,6 +21,17 @@ function downloadSnapshot(handover: Handover, patientId: string) {
 
 export default function CaregiverHandoverPanel({ patientId, currentUserId, lifeStage, recipients, handovers, canWrite, loadError }: { patientId: string; currentUserId: string; lifeStage: string; recipients: Recipient[]; handovers: Handover[]; canWrite: boolean; loadError: boolean }) {
   const [state, action, pending] = useActionState(createCaregiverHandover.bind(null, patientId), initialState);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  async function copySnapshotForWhatsApp(handover: Handover) {
+    try {
+      await navigator.clipboard?.writeText(handover.handover_text);
+      setCopiedId(handover.id);
+      setTimeout(() => setCopiedId(null), 3000);
+    } catch {
+      setCopiedId(null);
+    }
+  }
   const recipientLabel = (userId: string | null) => {
     if (!userId) return "Profile care team";
     const recipient = recipients.find((item) => item.user_id === userId);
@@ -38,6 +49,6 @@ export default function CaregiverHandoverPanel({ patientId, currentUserId, lifeS
       {state.message && <p className={`account-form-message ${state.status}`} role="status">{state.message}</p>}
       <button className="account-record-link" type="submit" disabled={pending}>{pending ? "Preparing…" : "Create and save handover"}</button>
     </form>}
-    {loadError ? <div className="account-empty-state"><strong>Handover history could not be loaded</strong><span>Refresh the profile to try again.</span></div> : handovers.length ? <div className="handover-history"><h3>Saved handovers</h3>{handovers.map((handover) => <details key={handover.id} className="handover-history-entry"><summary><span>{handover.from_user_id === currentUserId ? "Created by you" : `Created by ${recipientLabel(handover.from_user_id)}`} · for {recipientLabel(handover.to_user_id)}</span><LocalDateTime value={handover.created_at} /></summary><pre>{handover.handover_text}</pre><button className="account-record-link" type="button" onClick={() => downloadSnapshot(handover, patientId)}><Download size={14} /> Download text snapshot</button></details>)}</div> : <p className="handover-empty">No handovers saved for this profile.</p>}
+    {loadError ? <div className="account-empty-state"><strong>Handover history could not be loaded</strong><span>Refresh the profile to try again.</span></div> : handovers.length ? <div className="handover-history"><h3>Saved handovers</h3>{handovers.map((handover) => <details key={handover.id} className="handover-history-entry"><summary><span>{handover.from_user_id === currentUserId ? "Created by you" : `Created by ${recipientLabel(handover.from_user_id)}`} · for {recipientLabel(handover.to_user_id)}</span><LocalDateTime value={handover.created_at} /></summary><pre>{handover.handover_text}</pre><div className="handover-history-actions"><button className="account-record-link" type="button" onClick={() => downloadSnapshot(handover, patientId)}><Download size={14} /> Download text snapshot</button><button className="account-record-link" type="button" onClick={() => void copySnapshotForWhatsApp(handover)}>{copiedId === handover.id ? <Check size={14} /> : <Copy size={14} />} {copiedId === handover.id ? "Copied for WhatsApp" : "Copy for WhatsApp"}</button></div></details>)}</div> : <p className="handover-empty">No handovers saved for this profile.</p>}
   </section>;
 }

@@ -31,6 +31,7 @@ import {
   medicationActive,
 } from "@/lib/demo/selectors";
 import { AddButton, Badge, EntryList, Panel, Empty } from "./ui";
+import { LabPdfParserPanel } from "./shark-tank-panels";
 type Setter = Dispatch<SetStateAction<DemoData | null>>;
 export function CalendarScreen({
   entries,
@@ -421,6 +422,12 @@ export function DocumentsScreen({
           PDF, PNG, JPG or TXT · Up to 1.5 MB · Stored in this browser only
         </small>
       </div>
+      <LabPdfParserPanel
+        key={`parser-${patient.id}`}
+        patient={patient}
+        onConfirmSaveVital={save}
+        toast={toast}
+      />
       <Panel
         title="Document library"
         action={

@@ -14,6 +14,7 @@ export default function BillingPortal({
   docsUsed,
   initialRequestedPlan,
   initialRequestedCycle,
+  initialPromoCode,
 }: {
   subscription: SubscriptionSummary;
   profilesUsed: number;
@@ -21,10 +22,11 @@ export default function BillingPortal({
   docsUsed: number;
   initialRequestedPlan?: PlanTier;
   initialRequestedCycle?: BillingCycle;
+  initialPromoCode?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [promoCode, setPromoCode] = useState("");
+  const [promoCode, setPromoCode] = useState(initialPromoCode ?? "");
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "info" | "success" | "error";

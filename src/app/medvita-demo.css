@@ -4601,11 +4601,169 @@ body.dark .dialog-content.demo-dialog .portal-plan-card.popular {
   background: #1d2a2e;
   border-color: #2dd4bf;
 }
+.shark-feature-card {
+  display: grid;
+  gap: 12px;
+}
+
+.shark-feature-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.whatsapp-preview-bubble {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #bbe5d1;
+  background: #effcf4;
+  color: #103b2a;
+}
+
+.whatsapp-nudge-thread {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #92d4b5;
+  font-size: 13px;
+}
+
+.whatsapp-reply-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #0b6e4f;
+}
+
+.clinic-pass-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.clinic-qr-svg {
+  border: 1px solid #cfe2db;
+  border-radius: 10px;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.clinic-pass-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.clinic-pass-confirmed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #0b6e4f;
+}
+
+.lab-parser-preview {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #cce2df;
+  background: #f4fbfa;
+}
+
+.lab-parser-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lab-parser-grid > div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dcebe8;
+}
+
+.lab-parser-grid small {
+  color: #466560;
+  font-size: 12px;
+}
+
+.lab-parser-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.partner-affiliate-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #cde2db;
+  background: #f2fbf7;
+  color: #12443b;
+}
+
+.partner-affiliate-preview p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+html.dark .whatsapp-preview-bubble,
+body.dark .whatsapp-preview-bubble {
+  background: #172a23;
+  border-color: #285b47;
+  color: #dff8eb;
+}
+
+html.dark .whatsapp-nudge-thread,
+body.dark .whatsapp-nudge-thread {
+  border-top-color: #2c6d54;
+}
+
+html.dark .whatsapp-reply-done,
+body.dark .whatsapp-reply-done,
+html.dark .clinic-pass-confirmed,
+body.dark .clinic-pass-confirmed {
+  color: #5eead4;
+}
+
+html.dark .lab-parser-preview,
+body.dark .lab-parser-preview,
+html.dark .partner-affiliate-preview,
+body.dark .partner-affiliate-preview {
+  background: #23182e;
+  border-color: #493657;
+  color: #eee6f2;
+}
+
+html.dark .lab-parser-grid > div,
+body.dark .lab-parser-grid > div {
+  background: #181020;
+  border-color: #3c2a48;
+}
+
+html.dark .lab-parser-grid small,
+body.dark .lab-parser-grid small {
+  color: #c4b8ce;
+}
+
 @media (max-width: 640px) {
   .dialog-content.demo-dialog .onboarding-stepper,
   .dialog-content.demo-dialog .portal-plan-grid,
   .dialog-content.demo-dialog .checkout-grid,
-  .dialog-content.demo-dialog .portal-matrix-row {
+  .dialog-content.demo-dialog .portal-matrix-row,
+  .clinic-pass-shell,
+  .lab-parser-grid {
     grid-template-columns: 1fr;
   }
 }
