@@ -297,12 +297,13 @@ export function Chart({
         />
         {hasDiastolic && (
           <polyline
+            className="bp-diastolic-line"
             points={diastolicCoords.join(" ")}
             fill="none"
             stroke="var(--teal, #0d9488)"
             strokeWidth="2.4"
-            strokeDasharray="2.5 5.5"
-            strokeLinecap="round"
+            strokeDasharray="6 4"
+            strokeLinecap="butt"
             strokeLinejoin="round"
           />
         )}

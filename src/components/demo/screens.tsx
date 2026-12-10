@@ -631,6 +631,12 @@ export function EmergencyScreen({
               <dt>Blood group</dt>
               <dd>{patient.blood}</dd>
             </div>
+            {patient.phone && (
+              <div>
+                <dt>Patient phone</dt>
+                <dd>{patient.phone}</dd>
+              </div>
+            )}
             <div>
               <dt>Current medicines</dt>
               <dd>
@@ -926,14 +932,16 @@ export function ProfileScreen({
       </div>
       <div className="three-col">
         {[
-          [
-            "Health context",
             [
-              ["Conditions", patient.conditions],
-              ["Known allergies", patient.allergies],
-              ["Blood group", patient.blood],
+              "Health context",
+              [
+                ["Conditions", patient.conditions],
+                ["Known allergies", patient.allergies],
+                ["Blood group", patient.blood],
+                ...(patient.phone ? [["Patient phone", patient.phone]] : []),
+                ...(patient.mobility ? [["Mobility status", patient.mobility]] : []),
+              ],
             ],
-          ],
           [
             "History & lifestyle",
             [
@@ -986,7 +994,19 @@ export function ProfileScreen({
             onSubmit={(e) => {
               e.preventDefault();
               if (
-                Object.values(draft).some((v) => !v.trim()) ||
+                [
+                  draft.name,
+                  draft.stage,
+                  draft.dob,
+                  draft.blood,
+                  draft.conditions,
+                  draft.allergies,
+                  draft.doctor,
+                  draft.hospital,
+                  draft.history,
+                  draft.lifestyle,
+                  draft.contact,
+                ].some((v) => !v.trim()) ||
                 !/^\d{4}-\d{2}-\d{2}$/.test(draft.dob) ||
                 Number.isNaN(Date.parse(draft.dob)) ||
                 new Date(draft.dob).toISOString().slice(0, 10) !== draft.dob ||

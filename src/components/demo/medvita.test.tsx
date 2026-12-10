@@ -202,4 +202,36 @@ describe("live MedVita prototype controls", () => {
     await user.keyboard("{Home}{ArrowRight}");
     expect(screen.getByText("Selected Point")).toBeTruthy();
   });
+
+  it("completes the 4-step customer onboarding demo, launches the registered patient workspace, enforces Free gate, and activates Family Plus checkout", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+
+    await user.click(screen.getByRole("button", { name: /Customer Onboarding Demo/ }));
+    expect(await screen.findByRole("dialog", { name: /Step 1: Account Setup/ })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /Auto-fill sample customer/ }));
+    await user.click(screen.getByRole("button", { name: /Continue to Health Profile Intake/ }));
+
+    expect(await screen.findByRole("dialog", { name: /Step 2: Patient Health Registration/ })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Pre-fill elderly parent sample/ }));
+    await user.click(screen.getByRole("button", { name: /Create Profile & Launch Workspace/ }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(await screen.findByText(/Viewing newly registered profile: Harish Kulkarni/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /Add Family Member/ }));
+    expect(await screen.findByRole("dialog", { name: /Unlock Multi-Member Family/ })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /Select Family Plus/ }));
+    expect(await screen.findByRole("dialog", { name: /MEDVITA Payment Checkout/ })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /Pay ₹1,999 \(Sandbox\)/ }));
+    expect(await screen.findByText(/Subscription Activated: Family Plus/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: /Launch Unlocked Family Workspace/ }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText(/Family Plus \(1\/6 slots\)/)).toBeTruthy();
+  });
 });

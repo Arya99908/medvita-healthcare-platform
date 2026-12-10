@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  CreditCard,
   Download,
   FileText,
   HeartPulse,
@@ -34,6 +35,7 @@ import {
   Sparkles,
   Stethoscope,
   User,
+  UserPlus,
   Users,
   VenetianMask,
   Pill,
@@ -90,6 +92,12 @@ import {
   VoiceTools,
   DemoBoundary,
 } from "./extensions";
+import {
+  OnboardingPortalDialog,
+  type PortalModalMode,
+  type RegisteredPatientBundle,
+} from "./onboarding-portal";
+import { PLANS } from "@/lib/billing/plans";
 const subscribeViewport = (callback: () => void) => {
   const query = window.matchMedia("(max-width: 700px)");
   query.addEventListener("change", callback);
@@ -389,6 +397,8 @@ export default function Medvita() {
   const [adolescentTab, setAdolescentTab] = useState("Female wellness");
   const [journey, setJourney] = useState<number | null>(null);
   const [step, setStep] = useState(0);
+  const [portalOpen, setPortalOpen] = useState(false);
+  const [portalMode, setPortalMode] = useState<PortalModalMode>("onboarding");
   useEffect(() => {
     let initial: DemoData;
     try {
@@ -871,8 +881,33 @@ export default function Medvita() {
       />
     </Panel>
   );
+  const activePlan = data.subscriptionTier ?? "free";
+  const activeCycle = data.billingCycle ?? "annual";
+  const registeredIds = data.registeredIds ?? [];
+  const isRegisteredCustomer = registeredIds.includes(p.id);
   const headerActions = (
     <>
+      <button
+        type="button"
+        className="onboarding-cta-btn"
+        onClick={() => {
+          setPortalMode("onboarding");
+          setPortalOpen(true);
+        }}
+      >
+        <UserPlus size={15} />
+        Customer Onboarding Demo
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setPortalMode("subscription");
+          setPortalOpen(true);
+        }}
+      >
+        <CreditCard size={15} />
+        Plans &amp; Billing
+      </button>
       <button
         onClick={() => {
           setData({
@@ -2273,6 +2308,22 @@ export default function Medvita() {
           </nav>
         </div>
         <div className="sidebar-footer">
+          <button
+            type="button"
+            className="guided"
+            style={{ marginBottom: "8px" }}
+            onClick={() => {
+              setPortalMode("onboarding");
+              setPortalOpen(true);
+            }}
+          >
+            <UserPlus size={18} />
+            <span>
+              Customer onboarding demo
+              <small>Signup, health intake &amp; payment</small>
+            </span>
+            <ChevronRight size={16} />
+          </button>
           <button className="guided" onClick={() => go("Guided Demo")}>
             <Play size={18} />
             <span>
@@ -2470,6 +2521,57 @@ export default function Medvita() {
             </div>
             <div className="heading-actions">{headerActions}</div>
           </div>
+          {isRegisteredCustomer && (
+            <div className="registered-customer-banner" role="region" aria-label="Registered customer workspace status">
+              <div className="registered-customer-copy">
+                <span className={`badge ${activePlan === "free" ? "grey" : ""}`}>
+                  {PLANS[activePlan].name} ({registeredIds.length}/{PLANS[activePlan].maxProfiles} slots)
+                </span>
+                <strong>
+                  Viewing newly registered profile: {p.name} ({p.stage})
+                </strong>
+                {p.caregiverPhone && (
+                  <small className="muted">
+                    Primary caretaker: {p.caregiverName} · {p.caregiverPhone}
+                  </small>
+                )}
+              </div>
+              <div className="registered-customer-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (activePlan === "free" && registeredIds.length >= PLANS.free.maxProfiles) {
+                      setPortalMode("gate");
+                    } else {
+                      setPortalMode("onboarding");
+                    }
+                    setPortalOpen(true);
+                  }}
+                >
+                  <UserPlus size={14} /> Add Family Member
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    setPortalMode("subscription");
+                    setPortalOpen(true);
+                  }}
+                >
+                  <CreditCard size={14} /> Subscription &amp; Payment
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    switchPatient("elder");
+                    go("Overview");
+                  }}
+                >
+                  Back to 6-Member Demo
+                </button>
+              </div>
+            </div>
+          )}
           {journey !== null && (
             <div className="journey-bar">
               <Play size={17} />
@@ -2658,6 +2760,66 @@ export default function Medvita() {
           />
         </Dialog>
       )}
+      <OnboardingPortalDialog
+        open={portalOpen}
+        mode={portalMode}
+        activePlan={activePlan}
+        activeCycle={activeCycle}
+        onModeChange={setPortalMode}
+        onClose={() => setPortalOpen(false)}
+        onSetHighContrast={(enabled) =>
+          setData((prev) =>
+            prev
+              ? { ...prev, settings: { ...prev.settings, contrast: enabled } }
+              : prev,
+          )
+        }
+        onCompleteRegistration={(bundle: RegisteredPatientBundle) => {
+          setData((prev) => {
+            if (!prev) return prev;
+            const nextRegistered = [...(prev.registeredIds ?? []), bundle.patient.id];
+            return {
+              ...prev,
+              patients: [bundle.patient, ...prev.patients],
+              entries: [...bundle.entries, ...prev.entries],
+              selected: bundle.patient.id,
+              registeredIds: nextRegistered,
+              subscriptionTier: prev.subscriptionTier ?? "free",
+              billingCycle: prev.billingCycle ?? "annual",
+              settings: {
+                ...prev.settings,
+                contrast: bundle.enableHighContrast || prev.settings.contrast,
+              },
+            };
+          });
+          setPortalOpen(false);
+          setChartKind(
+            bundle.patient.stage === "Infant" || bundle.patient.stage === "Child"
+              ? "Weight"
+              : bundle.patient.stage.startsWith("Adolescent")
+                ? "Sleep"
+                : "Blood pressure",
+          );
+          go("Overview");
+          setToast(
+            `${bundle.patient.name} registered! Viewing live workspace (${PLANS[activePlan].name}).`,
+          );
+        }}
+        onActivateSubscription={(tier, cycle, txnId, method) => {
+          setData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  subscriptionTier: tier,
+                  billingCycle: cycle,
+                }
+              : prev,
+          );
+          setToast(
+            `${PLANS[tier].name} activated via ${method} (Sandbox Ref: ${txnId}).`,
+          );
+        }}
+      />
       {toast && (
         <div className="toast" role="status">
           <Check size={18} />

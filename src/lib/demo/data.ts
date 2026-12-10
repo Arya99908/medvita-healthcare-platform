@@ -14,6 +14,15 @@ export type Patient = {
   history: string;
   lifestyle: string;
   contact: string;
+  phone?: string;
+  caregiverName?: string;
+  caregiverPhone?: string;
+  emergencyContact?: string;
+  mobility?: string;
+  dietary?: string;
+  heightCm?: string;
+  weightKg?: string;
+  privateTeenShield?: boolean;
 };
 export type Entry = {
   id: string;
@@ -40,6 +49,9 @@ export type DemoData = {
   entries: Entry[];
   settings: Settings;
   selected: string;
+  registeredIds?: string[];
+  subscriptionTier?: "free" | "family_plus" | "care_pro" | "clinic_b2b";
+  billingCycle?: "monthly" | "annual";
 };
 export { TODAY } from "./constants";
 import { TODAY } from "./constants";
@@ -149,8 +161,8 @@ export const patients: Patient[] = [
     contact: "Kavya Sharma · daughter",
   },
 ];
-export const isChildProfile = (id: string) => id === "child" || id === "child-school";
-export const isTeenProfile = (id: string) => id === "teen" || id === "teen-boy";
+export const isChildProfile = (id: string) => id === "child" || id.startsWith("child-");
+export const isTeenProfile = (id: string) => id === "teen" || id.startsWith("teen-");
 export const observationTypes = [
   "Blood pressure",
   "Blood glucose",

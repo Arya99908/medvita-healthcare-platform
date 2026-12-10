@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { checkProfileCapacity } from "@/lib/billing/entitlements";
 
 export type PatientProfileFormState = { status: "idle" | "error" | "success"; message: string };
 
@@ -45,6 +46,14 @@ export async function createPatientProfile(_previous: PatientProfileFormState, f
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { status: "error", message: "Sign in again to create a profile." };
+
+  const capacity = await checkProfileCapacity(supabase, user.id);
+  if (!capacity.allowed) {
+    return {
+      status: "error",
+      message: `Your ${capacity.planTier === "free" ? "Care Free" : capacity.planTier} plan supports up to ${capacity.maxProfiles} profile(s). Upgrade to Family Plus in Billing & Plans to add up to 6 family members.`,
+    };
+  }
 
   const { error } = await supabase.rpc("create_patient_profile", {
     p_display_name: parsed.data.displayName,

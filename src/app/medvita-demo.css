@@ -1090,8 +1090,21 @@ html.dark, body.dark, .app.dark {
 }
 .app .heading-actions {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
   flex-shrink: 0;
+}
+.app .onboarding-cta-btn {
+  background: linear-gradient(135deg, #c02956 0%, #6446a6 100%);
+  border-color: #991d42;
+  color: #ffffff;
+  font-weight: 650;
+}
+.app .onboarding-cta-btn:hover {
+  background: linear-gradient(135deg, #991d42 0%, #4d3285 100%);
+  border-color: #7a1433;
+  color: #ffffff;
 }
 .app .heading-actions button {
   font-size: 12px;
@@ -2030,10 +2043,15 @@ html.dark, body.dark, .app.dark {
   }
 }
 
-.app .chart.scroll-pop-chart.chart-visible polyline {
+.app .chart.scroll-pop-chart.chart-visible polyline:not(.bp-diastolic-line) {
   stroke-dasharray: 1400;
   stroke-dashoffset: 1400;
   animation: draw-chart-line 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.app .chart.scroll-pop-chart.chart-visible polyline.bp-diastolic-line {
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 0;
+  animation: none;
 }
 
 .app .chart.scroll-pop-chart.chart-visible polygon {
@@ -3438,10 +3456,16 @@ html.dark .dialog-content .muted {
   }
   .app .heading-actions {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .app .heading-actions button {
-    flex: 1;
-    font-size: 10px;
+    width: 100%;
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 8px 10px;
+    white-space: normal;
   }
   .app .overview-intro {
     min-height: 230px;
@@ -4092,5 +4116,496 @@ body:has(.app.high-contrast.dark) .site-copyright-footer {
   .app .primary,
   .app .button.primary {
     outline: 2px solid Highlight;
+  }
+}
+
+/* ==================== CUSTOMER ONBOARDING, SUBSCRIPTION PORTAL & CHECKOUT ==================== */
+.app .avatar {
+  background: linear-gradient(135deg, #0b746a 0%, #5d3fa0 100%);
+  color: #ffffff;
+}
+.app .readout-badge {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .app .chart-live-readout {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app .readout-badge {
+    font-size: 9.5px;
+    padding: 3px 8px;
+  }
+}
+body:has(.app.dark) .footer-legal-links a {
+  color: #5eead4;
+}
+body:has(.app.high-contrast) .footer-legal-links a {
+  color: #005b4c;
+  text-decoration: underline;
+}
+body:has(.app.high-contrast.dark) .footer-legal-links a {
+  color: #8fffe0;
+}
+.app .registered-customer-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--soft-border);
+  background: linear-gradient(120deg, var(--soft) 0%, var(--surface) 70%);
+  box-shadow: var(--shadow-subtle);
+}
+.app .registered-customer-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.app .registered-customer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dialog-content.demo-dialog .onboarding-shell {
+  display: grid;
+  gap: 14px;
+}
+.dialog-content.demo-dialog .onboarding-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #f4f7f5;
+  border: 1px solid #dce5df;
+}
+.dialog-content.demo-dialog .step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 8px;
+  font-size: 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4f645c;
+}
+.dialog-content.demo-dialog .step-pill span {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: #dce5df;
+  color: #243c34;
+  font-size: 10px;
+  font-weight: 700;
+}
+.dialog-content.demo-dialog .step-pill.active {
+  background: #ffffff;
+  border-color: #197c6c;
+  color: #145e52;
+  font-weight: 700;
+}
+.dialog-content.demo-dialog .step-pill.active span {
+  background: #197c6c;
+  color: #ffffff;
+}
+.dialog-content.demo-dialog .step-pill.done span {
+  background: #d1fae5;
+  color: #065f46;
+}
+.dialog-content.demo-dialog .onboarding-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialog-content.demo-dialog .inline-input-action {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dialog-content.demo-dialog .inline-input-action > button {
+  flex-shrink: 0;
+}
+.dialog-content.demo-dialog .pw-strength {
+  font-size: 11px;
+  font-weight: 600;
+}
+.dialog-content.demo-dialog .pw-strength.strong { color: #0f766e; }
+.dialog-content.demo-dialog .pw-strength.good { color: #9a4e04; }
+.dialog-content.demo-dialog .pw-strength.weak { color: #b91c1c; }
+.dialog-content.demo-dialog .onboarding-consent-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #d8e1db;
+  background: #f8fbf9;
+}
+.dialog-content.demo-dialog .onboarding-consent-box input[type="checkbox"],
+.dialog-content.demo-dialog .onboarding-toggles-row input[type="checkbox"] {
+  width: 17px;
+  min-width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin-top: 2px;
+}
+.dialog-content.demo-dialog .onboarding-chip-section {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.dialog-content.demo-dialog .onboarding-chip-section > strong {
+  font-size: 12px;
+  color: #435d53;
+}
+.dialog-content.demo-dialog .onboarding-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.dialog-content.demo-dialog .onboarding-chip-row .family-quick-chip {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+.dialog-content.demo-dialog .onboarding-chip-row .family-quick-chip.active {
+  background: #197c6c;
+  border-color: #197c6c;
+  color: #ffffff;
+}
+.dialog-content.demo-dialog .inline-chip-input {
+  width: 170px !important;
+  min-height: 32px !important;
+  padding: 5px 9px !important;
+}
+.dialog-content.demo-dialog .starter-meds-list {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: #f8fbf9;
+}
+.dialog-content.demo-dialog .starter-med-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e6ece8;
+}
+.dialog-content.demo-dialog .onboarding-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 12px 0 4px;
+}
+.dialog-content.demo-dialog .onboarding-toggles-row label.toggle {
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  gap: 7px;
+}
+.dialog-content.demo-dialog .subscription-portal-modal {
+  display: grid;
+  gap: 14px;
+}
+.dialog-content.demo-dialog .gate-callout {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #f4b9cb;
+  background: #fdf2f4;
+  color: #7c1837;
+}
+.dialog-content.demo-dialog .gate-callout p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.dialog-content.demo-dialog .portal-cycle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dialog-content.demo-dialog .portal-cycle-bar > div {
+  display: grid;
+  gap: 2px;
+}
+.dialog-content.demo-dialog .portal-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dialog-content.demo-dialog .portal-plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.dialog-content.demo-dialog .portal-plan-card.popular {
+  border: 2px solid #197c6c;
+  background: #f5fbf9;
+}
+.dialog-content.demo-dialog .portal-plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.dialog-content.demo-dialog .portal-plan-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.dialog-content.demo-dialog .portal-plan-price strong {
+  font-size: 19px;
+}
+.dialog-content.demo-dialog .portal-plan-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  font-size: 11.5px;
+}
+.dialog-content.demo-dialog .portal-plan-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.dialog-content.demo-dialog .portal-plan-card li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #197c6c;
+}
+.dialog-content.demo-dialog .portal-matrix-details {
+  padding: 10px 12px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: #f8fbf9;
+}
+.dialog-content.demo-dialog .portal-matrix-details summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.dialog-content.demo-dialog .portal-matrix-rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dialog-content.demo-dialog .portal-matrix-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 8px;
+  font-size: 11.5px;
+  padding-top: 7px;
+  border-top: 1px solid #e6ece8;
+}
+.dialog-content.demo-dialog .checkout-modal {
+  display: grid;
+  gap: 14px;
+}
+.dialog-content.demo-dialog .sandbox-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #f9d19f;
+  background: #fef7ec;
+  color: #7c3d02;
+  font-size: 12px;
+}
+.dialog-content.demo-dialog .checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 14px;
+  margin-top: 0;
+}
+.dialog-content.demo-dialog .checkout-summary-pane,
+.dialog-content.demo-dialog .checkout-method-pane {
+  padding: 14px;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  background: #f8fbf9;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.dialog-content.demo-dialog .eyebrow-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #197c6c;
+}
+.dialog-content.demo-dialog .checkout-line-items {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid #dce5df;
+  border-bottom: 1px solid #dce5df;
+}
+.dialog-content.demo-dialog .checkout-line-items > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.dialog-content.demo-dialog .checkout-line-items > div.total {
+  font-size: 14px;
+  padding-top: 5px;
+  border-top: 1px dashed #c8d6ce;
+}
+.dialog-content.demo-dialog .checkout-unlock-list {
+  display: grid;
+  gap: 5px;
+  font-size: 11.5px;
+}
+.dialog-content.demo-dialog .checkout-unlock-list span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dialog-content.demo-dialog .checkout-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.dialog-content.demo-dialog .checkout-tabs button.active {
+  border-color: #197c6c;
+  background: #effcf9;
+  color: #095850;
+}
+.dialog-content.demo-dialog .upi-qr-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px dashed #9ddfd4;
+  background: #ffffff;
+  margin-bottom: 10px;
+}
+.dialog-content.demo-dialog .upi-qr-box > div {
+  display: grid;
+  gap: 2px;
+}
+.dialog-content.demo-dialog .checkout-receipt-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 18px;
+  border: 1px solid #aee7dc;
+  border-radius: 12px;
+  background: #effcf9;
+  color: #0f3a35;
+}
+html.dark .dialog-content.demo-dialog .checkout-receipt-card,
+body.dark .dialog-content.demo-dialog .checkout-receipt-card {
+  background: #14332d;
+  border-color: #2dd4bf;
+  color: #f0fdf9;
+}
+html.dark .dialog-content.demo-dialog .checkout-receipt-card p,
+body.dark .dialog-content.demo-dialog .checkout-receipt-card p {
+  color: #c7f7eb;
+}
+html.dark .dialog-content.demo-dialog .gate-callout,
+body.dark .dialog-content.demo-dialog .gate-callout {
+  background: #38192a;
+  border-color: #8f3a5b;
+  color: #ffdce7;
+}
+html.dark .dialog-content.demo-dialog .sandbox-notice,
+body.dark .dialog-content.demo-dialog .sandbox-notice {
+  background: #362412;
+  border-color: #7c4d19;
+  color: #fde68a;
+}
+.dialog-content.demo-dialog .receipt-check-badge {
+  color: #0b746a;
+}
+.dialog-content.demo-dialog .receipt-details-box {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dce5df;
+}
+.dialog-content.demo-dialog .receipt-details-box > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+html.dark .dialog-content.demo-dialog .onboarding-stepper,
+body.dark .dialog-content.demo-dialog .onboarding-stepper,
+html.dark .dialog-content.demo-dialog .onboarding-consent-box,
+body.dark .dialog-content.demo-dialog .onboarding-consent-box,
+html.dark .dialog-content.demo-dialog .starter-meds-list,
+body.dark .dialog-content.demo-dialog .starter-meds-list,
+html.dark .dialog-content.demo-dialog .portal-plan-card,
+body.dark .dialog-content.demo-dialog .portal-plan-card,
+html.dark .dialog-content.demo-dialog .portal-matrix-details,
+body.dark .dialog-content.demo-dialog .portal-matrix-details,
+html.dark .dialog-content.demo-dialog .checkout-summary-pane,
+body.dark .dialog-content.demo-dialog .checkout-summary-pane,
+html.dark .dialog-content.demo-dialog .checkout-method-pane,
+body.dark .dialog-content.demo-dialog .checkout-method-pane,
+html.dark .dialog-content.demo-dialog .upi-qr-box,
+body.dark .dialog-content.demo-dialog .upi-qr-box,
+html.dark .dialog-content.demo-dialog .receipt-details-box,
+body.dark .dialog-content.demo-dialog .receipt-details-box {
+  background: #261830;
+  border-color: #493657;
+  color: #fcf9fb;
+}
+html.dark .dialog-content.demo-dialog .step-pill,
+body.dark .dialog-content.demo-dialog .step-pill {
+  color: #d6c8e0;
+}
+html.dark .dialog-content.demo-dialog .step-pill.active,
+body.dark .dialog-content.demo-dialog .step-pill.active {
+  background: #1b1322;
+  color: #5eead4;
+}
+html.dark .dialog-content.demo-dialog .portal-plan-card.popular,
+body.dark .dialog-content.demo-dialog .portal-plan-card.popular {
+  background: #1d2a2e;
+  border-color: #2dd4bf;
+}
+@media (max-width: 640px) {
+  .dialog-content.demo-dialog .onboarding-stepper,
+  .dialog-content.demo-dialog .portal-plan-grid,
+  .dialog-content.demo-dialog .checkout-grid,
+  .dialog-content.demo-dialog .portal-matrix-row {
+    grid-template-columns: 1fr;
   }
 }
