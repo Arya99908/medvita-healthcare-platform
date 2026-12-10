@@ -1,6 +1,6 @@
 "use client";
 import { validDate, duplicateEvent } from "@/lib/demo/selectors";
-import { useState, useRef, useEffect, useId, type ReactNode, type PointerEvent } from "react";
+import { useState, useId, type ReactNode, type PointerEvent } from "react";
 import { ArrowUpRight, Check, Plus, Trash2, Pencil, Eye } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -112,26 +112,6 @@ export function Chart({
   const points = rows.map((e) => numericValue(e)!);
   const gradientId = `chart-gradient-${useId().replace(/:/g, "")}`;
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [isVisible, setIsVisible] = useState(
-    () => typeof window === "undefined" || typeof IntersectionObserver === "undefined",
-  );
-  const chartRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" },
-    );
-    if (chartRef.current) {
-      observer.observe(chartRef.current);
-    }
-    return () => observer.disconnect();
-  }, []);
 
   if (!points.length)
     return (
@@ -172,8 +152,7 @@ export function Chart({
 
   return (
     <div
-      ref={chartRef}
-      className={`chart scroll-pop-chart ${isVisible ? "chart-visible" : "chart-hidden"}`}
+      className="chart scroll-pop-chart chart-visible"
     >
       {kind === "Menstrual cycle duration" && (
         <small>Private personal history · excluded from shared reports</small>
@@ -746,11 +725,21 @@ export function EditForm({
             return;
           }
           if (
-            draft.title === "Menstrual cycle" &&
+            category === "observation" &&
+            ["Menstrual cycle", "Hospital admission"].includes(draft.title) &&
             draft.end &&
-            draft.end < draft.date
+            (!validDate(draft.end) || draft.end < draft.date)
           ) {
-            setError("Cycle end date must be on or after the start date.");
+            setError("End date must be valid and on or after the start date.");
+            return;
+          }
+          if (
+            category === "medication" &&
+            (!validDate(draft.start) ||
+              (draft.end && !validDate(draft.end)) ||
+              (draft.refill && !validDate(draft.refill)))
+          ) {
+            setError("Enter valid medication dates.");
             return;
           }
           if (
@@ -813,6 +802,7 @@ export function EditForm({
             return;
           }
           if (
+            category === "observation" &&
             [
               "Blood glucose",
               "Weight",

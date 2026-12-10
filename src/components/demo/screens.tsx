@@ -271,7 +271,12 @@ export function CalendarScreen({
                     <iframe
                       className="document-preview"
                       title="Attached document preview"
-                      sandbox={doc.mime === "application/pdf" ? undefined : ""}
+                      sandbox={
+                        doc.mime === "application/pdf" &&
+                        doc.file.startsWith("data:application/pdf;")
+                          ? undefined
+                          : ""
+                      }
                       src={doc.file}
                     />
                   ) : (
@@ -286,7 +291,8 @@ export function CalendarScreen({
           <div className="chip-wrap">
             <button
               onClick={() => {
-                edit(entries.find((e) => e.id === selected.id)!);
+                const base = entries.find((e) => e.id === selected.id);
+                if (base) edit(base);
                 setSelected(null);
               }}
             >
@@ -296,10 +302,8 @@ export function CalendarScreen({
               <button
                 key={s}
                 onClick={() => {
-                  patch(
-                    entries.find((e) => e.id === selected.id)!,
-                    { status: s },
-                  );
+                  const base = entries.find((e) => e.id === selected.id);
+                  if (base) patch(base, { status: s });
                   setSelected(null);
                 }}
               >
@@ -476,7 +480,12 @@ export function DocumentsScreen({
             <iframe
               className="document-preview"
               title="Local document preview"
-              sandbox={preview.mime === "application/pdf" ? undefined : ""}
+              sandbox={
+                preview.mime === "application/pdf" &&
+                preview.file.startsWith("data:application/pdf;")
+                  ? undefined
+                  : ""
+              }
               src={preview.file}
             />
           ) : (
@@ -659,6 +668,7 @@ export function EmergencyScreen({
           ))}
           <button
             className="wide"
+            type="button"
             onClick={() => {
               log("Caregivers notified (simulation only)");
               save({
@@ -778,8 +788,8 @@ export function SettingsScreen({
             value={data.settings.theme}
             onChange={(e) => set("theme", e.target.value)}
           >
-            <option>Light</option>
-            <option>Dark</option>
+            <option value="Light">Light</option>
+            <option value="Dark">Dark</option>
           </select>
         </label>
         <label className="toggle">
@@ -907,6 +917,7 @@ export function ProfileScreen({
         <button
           onClick={() => {
             setDraft(patient);
+            setProfileError("");
             setEditing(true);
           }}
         >
@@ -976,6 +987,9 @@ export function ProfileScreen({
               e.preventDefault();
               if (
                 Object.values(draft).some((v) => !v.trim()) ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(draft.dob) ||
+                Number.isNaN(Date.parse(draft.dob)) ||
+                new Date(draft.dob).toISOString().slice(0, 10) !== draft.dob ||
                 draft.dob > TODAY
               ) {
                 setProfileError(
@@ -1032,7 +1046,7 @@ export function ProfileScreen({
                                 .slice(0, 2),
                             }
                           : {}),
-                        ...(k === "dob"
+                        ...(k === "dob" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value))
                           ? {
                               age: ageLabel(value),
                             }

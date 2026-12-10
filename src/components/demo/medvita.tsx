@@ -535,6 +535,7 @@ export default function Medvita() {
       (!search || e.title.toLowerCase().includes(search.toLowerCase())),
   );
   const events = upcomingEvents(all);
+  const sharedEvents = upcomingEvents(shared);
   const caregivers = all.filter((e) => e.category === "caregiver");
   const unread = all.filter(
     (e) => e.category === "notification" && e.status === "Unread",
@@ -1128,7 +1129,7 @@ export default function Medvita() {
                 </MoreButton>
               }
             >
-              {all
+              {shared
                 .filter((e) => e.category === "task" && e.status === "Pending")
                 .map((e) => (
                   <button
@@ -1203,7 +1204,7 @@ export default function Medvita() {
           ? ["Symptom", "Sleep", "Weight", "Height", "Physical activity", "Vaccination", "Milestone"]
         : isTeenProfile(target)
           ? [
-              "Menstrual cycle",
+              ...(target === "teen" ? ["Menstrual cycle"] : []),
               "Private journal",
               "Skin & acne",
               "Hygiene",
@@ -1694,35 +1695,40 @@ export default function Medvita() {
                   ) as HTMLSelectElement
                 ).value;
                 const text = `HEALTH HANDOVER — ${p.name}\nAssigned to: ${person}\nConditions: ${p.conditions}\nMedicines: ${
-                  all
+                  shared
                     .filter((e) => medicationActive(e))
                     .map((m) => `${m.title} ${m.strength} (${m.time})`)
                     .join(", ") || "None recorded"
-                }\nRecent symptoms: ${shared
-                  .filter((e) =>
-                    ["Symptom", "Vomiting", "Bowel movement"].includes(e.title),
-                  )
-                  .map((e) => `${e.date}: ${e.value}`)
-                  .join("; ")}\nDoctor instructions: ${
+                }\nRecent symptoms: ${
+                  shared
+                    .filter((e) =>
+                      ["Symptom", "Vomiting", "Bowel movement"].includes(e.title),
+                    )
+                    .map((e) => `${e.date}: ${e.value}`)
+                    .join("; ") || "None recorded"
+                }\nDoctor instructions: ${
                   shared
                     .filter((e) => e.title === "Clinical note")
                     .map((e) => e.value)
                     .join("; ") || "Bring records to the next review."
-                }\nAppointments: ${events.map((e) => `${e.date} ${e.title}`).join("; ")}\nPending investigations: ${
-                  events
+                }\nAppointments: ${
+                  sharedEvents.map((e) => `${e.date} ${e.title}`).join("; ") ||
+                  "None recorded"
+                }\nPending investigations: ${
+                  sharedEvents
                     .filter((e) =>
                       ["Laboratory test", "Imaging test"].includes(e.type),
                     )
                     .map((e) => `${e.date}: ${e.title}`)
                     .join("; ") || "None recorded"
-                }\nPending tasks: ${shared
-                  .filter(
-                    (e) => e.category === "task" && e.status === "Pending",
-                  )
-                  .map((e) => e.title)
-                  .join(
-                    "; ",
-                  )}\nEmergency contacts: ${caregivers.map((c) => `${c.title}: ${c.phone || "Number not configured"}`).join("; ")}\nPrivate adolescent entries excluded. Simulated transfer; no message sent.`;
+                }\nPending tasks: ${
+                  shared
+                    .filter(
+                      (e) => e.category === "task" && e.status === "Pending",
+                    )
+                    .map((e) => e.title)
+                    .join("; ") || "None recorded"
+                }\nEmergency contacts: ${caregivers.map((c) => `${c.title}: ${c.phone || "Number not configured"}`).join("; ") || "None recorded"}\nPrivate adolescent entries excluded. Simulated transfer; no message sent.`;
                 save({
                   id: uid(),
                   patient: p.id,
@@ -1794,6 +1800,7 @@ export default function Medvita() {
                 setModal("report");
               } else setEditing(e);
             }}
+            remove={setRemove}
           />
         </Panel>
         <Panel title="Medication administration">{medList()}</Panel>
@@ -1868,7 +1875,7 @@ export default function Medvita() {
           />
         </Panel>
         <Panel title="Upcoming appointments">
-          <EntryList entries={events} edit={setEditing} />
+          <EntryList entries={sharedEvents} edit={setEditing} />
         </Panel>
       </>
     );
@@ -1887,6 +1894,7 @@ export default function Medvita() {
                 "Blood glucose",
                 "Weight",
                 "Sleep",
+                "Temperature",
                 "Physical activity",
                 "Walking",
                 "Feeding",
@@ -2069,12 +2077,22 @@ export default function Medvita() {
         inert={isMobile && !mobile}
         className={`sidebar ${mobile ? "open" : ""}`}
       >
-        <button className="brand" onClick={() => go("Overview")}>
-          <span>
-            <HeartPulse size={26} />
-          </span>
-          MEDVITA
-        </button>
+        <div className="sidebar-brand-row">
+          <button className="brand" onClick={() => go("Overview")}>
+            <span>
+              <HeartPulse size={26} />
+            </span>
+            MEDVITA
+          </button>
+          <button
+            type="button"
+            className="icon-button mobile-sidebar-close"
+            aria-label="Close navigation drawer"
+            onClick={() => setMobile(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
         <div className="workspace-label">Your connected care companion</div>
         <div className="nav-scroll">
           <nav aria-label="Main navigation">
@@ -2168,7 +2186,7 @@ export default function Medvita() {
                   setSearch(e.target.value);
                   setSearchOpen(true);
                 }}
-                placeholder="Search your workspace…"
+                placeholder="Search workspace…"
               />
               {search && (
                 <button

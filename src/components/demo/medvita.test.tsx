@@ -123,6 +123,34 @@ describe("live MedVita prototype controls", () => {
     await user.click(toggle);
     expect(toggle.getAttribute("aria-label")).toBe("Open navigation");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    await user.click(toggle);
+    expect(container.querySelector(".sidebar")?.classList.contains("open")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Close navigation drawer" }));
+    expect(container.querySelector(".sidebar")?.classList.contains("open")).toBe(false);
+  });
+
+  it("omits menstrual cycle quick-log from adolescent boy and logs simulated emergency caregiver alerts", async () => {
+    const user = userEvent.setup();
+    render(<Medvita />);
+    const navigation = await screen.findByRole("navigation", { name: "Main navigation" });
+
+    await user.click(screen.getByRole("button", { name: "Currently caring for Rajesh Sharma" }));
+    await user.click(within(screen.getByRole("listbox", { name: "Family members" })).getByRole("option", { name: /Kabir Nair/ }));
+    await user.click(within(navigation).getByRole("button", { name: "Adolescent Health" }));
+    expect(screen.queryByRole("button", { name: "Menstrual cycle" })).toBeNull();
+
+    await user.click(within(navigation).getByRole("button", { name: "Emergency Assistance" }));
+    await user.click(screen.getByRole("button", { name: "Simulate caregiver notification" }));
+    expect(await screen.findAllByText("Caregivers notified (simulation only)")).toHaveLength(2);
+
+    await user.click(within(navigation).getByRole("button", { name: "Caregiver Management" }));
+    await user.click(screen.getByRole("button", { name: "Add care task" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add task" });
+    await user.type(within(dialog).getByLabelText("Care task *"), "Sleep");
+    await user.type(within(dialog).getByLabelText("Assigned caregiver *"), "Kavya Sharma");
+    await user.click(within(dialog).getByRole("button", { name: "Save record" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("opens observation editing in an opaque dialog and saves edited details", async () => {

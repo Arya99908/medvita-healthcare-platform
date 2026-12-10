@@ -345,7 +345,12 @@ export function HistoryScreen({
             <iframe
               className="document-preview"
               title="History document preview"
-              sandbox={attachment.mime === "application/pdf" ? undefined : ""}
+              sandbox={
+                attachment.mime === "application/pdf" &&
+                attachment.file.startsWith("data:application/pdf;")
+                  ? undefined
+                  : ""
+              }
               src={attachment.file}
             />
           )}
@@ -1065,7 +1070,7 @@ export function EnhancedWellness({
             </select>
           </label>
           <p>
-            <strong>{count}</strong> completions in the selected period ending{" "}
+            <strong>{count}</strong> {count === 1 ? "completion" : "completions"} in the selected period ending{" "}
             {dateLabel(TODAY)}.
           </p>
           {period === "Week" && savedGoal && (

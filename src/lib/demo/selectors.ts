@@ -170,7 +170,8 @@ export function validDemoData(value: unknown): value is DemoData {
           "source",
         ].every((k) => typeof e[k] === "string") &&
         Object.values(e).every((v) => typeof v === "string") &&
-        validDate(e.date),
+        validDate(e.date) &&
+        (!e.file || /^data:(application\/pdf|image\/(png|jpeg)|text\/plain);/i.test(e.file)),
     ) &&
     !!d.settings &&
     ["language", "theme", "number"].every(

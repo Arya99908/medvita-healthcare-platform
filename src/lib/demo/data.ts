@@ -636,7 +636,7 @@ export function reportFor(p: Patient, entries: Entry[], query: string) {
     focus =
       "Missing information: verified allergy history, independently verified prescription details, and clinician interpretation of recent measurements.";
   else if (/hospital|visit/i.test(query))
-    focus = `Hospital history: ${hospitals.map((e) => `${dateLabel(e.date)} ${e.title}: ${e.value}`).join("; ")}`;
+    focus = `Hospital history: ${hospitals.map((e) => `${dateLabel(e.date)} ${e.title}: ${e.value}`).join("; ") || "No hospital visits or admissions recorded."}`;
   else if (/compare|trend/i.test(query))
     focus = `Historical comparison: ${[
       "Blood pressure",
@@ -653,7 +653,7 @@ export function reportFor(p: Patient, entries: Entry[], query: string) {
       .filter(Boolean)
       .join(
         "; ",
-      )}. Symptom observations recorded: ${symptoms.length}; ${symptoms.filter((e) => inRange(e, 7)).length} in the last 7 days and ${symptoms.filter((e) => !inRange(e, 7)).length} earlier. Records: ${symptoms.map((e) => `${e.date}: ${e.title} — ${e.value}`).join("; ")}.`;
+      ) || "No measurement trends available yet"}. Symptom observations recorded: ${symptoms.length}; ${symptoms.filter((e) => inRange(e, 7)).length} in the last 7 days and ${symptoms.filter((e) => !inRange(e, 7)).length} earlier.${symptoms.length ? ` Records: ${symptoms.map((e) => `${e.date}: ${e.title} — ${e.value}`).join("; ")}.` : ""}`;
   const patternNote =
     isChildProfile(p.id)
       ? `Paediatric demonstration rule: ${symptoms.length} symptom entries recorded. ${symptoms.length >= 2 ? "Repeated observations are flagged for paediatric review by this synthetic rule." : "Continue recording observations for the paediatrician."} This is not a clinical threshold. Repeated vomiting, poor feeding or concerns about hydration merit professional assessment; severe or rapidly worsening symptoms need urgent help.`

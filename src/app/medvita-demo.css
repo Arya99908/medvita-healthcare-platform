@@ -288,6 +288,16 @@ html.dark, body.dark, .app.dark {
   display: flex;
   flex-direction: column;
   padding: 22px 14px 14px;
+  transform: none;
+}
+.app .sidebar-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app .mobile-sidebar-close {
+  display: none;
 }
 .app .brand {
   padding: 0 10px;
@@ -643,13 +653,13 @@ html.dark, body.dark, .app.dark {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 28px;
+  padding: 8px 24px;
   min-height: 58px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
-  gap: 14px;
+  gap: 10px;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -899,7 +909,7 @@ html.dark, body.dark, .app.dark {
 .app .family-quick-strip {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
@@ -908,7 +918,7 @@ html.dark, body.dark, .app.dark {
   padding: 2px 6px;
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
-  margin: 0 4px;
+  margin: 0 2px;
 }
 .app .family-quick-strip::-webkit-scrollbar {
   display: none;
@@ -918,8 +928,8 @@ html.dark, body.dark, .app.dark {
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 4px;
+  gap: 4px;
+  padding: 3px 7px 3px 3px;
   border-radius: 9999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -1244,10 +1254,10 @@ html.dark, body.dark, .app.dark {
 }
 
 .app .care-orbit {
-  width: 370px;
-  height: 260px;
-  min-width: 370px;
-  min-height: 260px;
+  width: 396px;
+  height: 276px;
+  min-width: 396px;
+  min-height: 276px;
   position: relative;
   display: flex;
   align-items: center;
@@ -1420,32 +1430,32 @@ html.dark, body.dark, .app.dark {
   box-shadow: 0 0 0 2px var(--rose-soft);
 }
 
-/* Precise orbital distribution within 370x260 container */
+/* Precise orbital distribution within 396x276 container */
 .app .orbit-node.node-0 {
-  top: 8px;
+  top: 4px;
   left: 50%;
   transform: translateX(-50%);
 }
 .app .orbit-node.node-1 {
-  top: 52px;
-  right: 6px;
+  top: 66px;
+  right: 4px;
 }
 .app .orbit-node.node-2 {
-  bottom: 52px;
-  right: 6px;
+  bottom: 66px;
+  right: 4px;
 }
 .app .orbit-node.node-3 {
-  bottom: 8px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
 }
 .app .orbit-node.node-4 {
-  bottom: 52px;
-  left: 6px;
+  bottom: 66px;
+  left: 4px;
 }
 .app .orbit-node.node-5 {
-  top: 52px;
-  left: 6px;
+  top: 66px;
+  left: 4px;
 }
 
 /* Staggered organic floating motion on inner motion wrapper */
@@ -1614,10 +1624,12 @@ html.dark, body.dark, .app.dark {
 .app .chart-range-wrapper {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .app .segmented-control {
   display: inline-flex;
+  flex-shrink: 0;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1634,6 +1646,8 @@ html.dark, body.dark, .app.dark {
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: none;
   transition: all 0.15s ease;
 }
@@ -1687,6 +1701,7 @@ html.dark, body.dark, .app.dark {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -1732,20 +1747,15 @@ html.dark, body.dark, .app.dark {
    SCROLL POP-UP CHART & INTERACTIVE HOVER TOOLTIPS
    ======================================================== */
 .app .chart.scroll-pop-chart {
-  opacity: 0;
-  transform: translateY(32px) scale(0.97);
-  filter: blur(4px);
-  transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.65s ease;
-  will-change: transform, opacity, filter;
+  opacity: 1;
+  transform: none;
+  filter: none;
 }
 
 .app .chart.scroll-pop-chart.chart-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
+  transform: none;
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2812,9 +2822,11 @@ html.dark .dialog-content .muted {
   box-shadow: 0 8px 30px #0c342333;
   font-size: 12px;
   max-width: calc(100vw - 32px);
+  pointer-events: none;
 }
 .app .toast button {
   color: #fff;
+  pointer-events: auto;
 }
 .app .muted {
   color: var(--muted, #71828a);
@@ -2902,6 +2914,18 @@ html.dark .dialog-content .muted {
   .app .topbar, .app .patient-bar {
     padding-left: 25px;
     padding-right: 25px;
+  }
+  .app .patient-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app .family-quick-strip {
+    order: 3;
+    width: 100%;
+    border-left: none;
+    border-right: none;
+    padding: 3px 0;
+    margin: 0;
   }
   .app .heading-actions {
     flex-wrap: wrap;
@@ -3005,8 +3029,9 @@ html.dark .dialog-content .muted {
     width: 140px;
   }
   .app .care-orbit {
-    transform: none;
-    margin: 8px auto;
+    transform: scale(0.92);
+    transform-origin: center center;
+    margin: 4px auto;
   }
   .app .overview-intro {
     padding: 25px;
@@ -3046,6 +3071,9 @@ html.dark .dialog-content .muted {
     margin-left: 0;
   }
   .app .mobile-menu {
+    display: inline-flex;
+  }
+  .app .mobile-sidebar-close {
     display: inline-flex;
   }
   .app .mobile-scrim {
@@ -3523,6 +3551,28 @@ body:has(.app) .display-preferences.floating { display: none; }
   font: 500 13px/1.4 var(--font-sans, Arial, sans-serif);
 }
 .dialog-content.demo-dialog textarea { min-height: 90px; resize: vertical; }
+.dialog-content.demo-dialog textarea.extraction { min-height: 220px; height: 220px; }
+.dialog-content.demo-dialog .report {
+  margin: 14px 0;
+  padding: 18px;
+  border: 1px solid #dce5e8;
+  border-radius: 10px;
+  background: #f7faf8;
+  color: #231926;
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 55vh;
+  overflow: auto;
+}
+html.dark .dialog-content.demo-dialog .report,
+body.dark .dialog-content.demo-dialog .report {
+  background: #261830;
+  border-color: #493657;
+  color: #fcf9fb;
+}
 .dialog-content.demo-dialog input:focus,
 .dialog-content.demo-dialog select:focus,
 .dialog-content.demo-dialog textarea:focus {

@@ -116,5 +116,8 @@ describe("presentation audit regression coverage", () => {
     expect(
       validDemoData({ patients: [{}, {}, {}, {}], entries: [], settings: {} }),
     ).toBe(false);
+    const badFileData = seed();
+    badFileData.entries[0].file = "data:text/html,<script>alert(1)</script>";
+    expect(validDemoData(badFileData)).toBe(false);
   });
 });
