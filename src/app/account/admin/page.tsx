@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft, ClipboardCheck, LogOut, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -9,11 +9,11 @@ import AccountDeletionReviewForm from "./account-deletion-review-form";
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/login");
+  if (authError || !user) notFound();
 
   const { data: roles, error: roleError } = await supabase.from("user_roles")
     .select("role").eq("user_id", user.id).eq("role", "platform_admin");
-  if (roleError || !roles?.some((role) => role.role === "platform_admin")) redirect("/account");
+  if (roleError || !roles?.some((role) => role.role === "platform_admin")) notFound();
 
   const { data: doctors, error: doctorsError } = await supabase.from("doctors")
     .select("id,display_name,specialty,organisation,verification_status,created_at")

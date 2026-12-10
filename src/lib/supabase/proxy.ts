@@ -21,7 +21,16 @@ export async function updateSession(request: NextRequest) {
   });
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (claims?.sub && (request.nextUrl.pathname.startsWith("/account") || request.nextUrl.pathname.startsWith("/api/account"))) {
+  const pathname = request.nextUrl.pathname;
+  const requiresAal2 =
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/api/account") ||
+    pathname === "/api/billing/checkout" ||
+    pathname === "/api/billing/verify" ||
+    pathname === "/api/billing/cancel" ||
+    pathname === "/api/billing/redeem-trial";
+
+  if (claims?.sub && requiresAal2) {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assuranceError || (assurance?.currentLevel !== "aal2" && assurance?.nextLevel === "aal2")) {
       const loginUrl = request.nextUrl.clone();

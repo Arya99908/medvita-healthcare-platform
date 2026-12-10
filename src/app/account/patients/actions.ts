@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { checkPatientQuota } from "@/lib/billing/entitlements";
+import { checkRateLimit } from "@/lib/billing/security";
 
 export type HealthEventFormState = { status: "idle" | "error" | "success"; message: string };
 export type AppointmentFormState = HealthEventFormState;
@@ -1498,6 +1499,9 @@ export async function uploadPatientDocument(patientId: string, _previous: Docume
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { status: "error", message: "Sign in again before uploading a document." };
+
+  const uploadRate = checkRateLimit(`upload-doc:${user.id}`, 15, 60_000);
+  if (!uploadRate.allowed) return { status: "error", message: "Too many uploads in a short period. Wait a minute and try again." };
 
   const [{ data: profile, error: profileError }, { data: relationship, error: relationshipError }] = await Promise.all([
     supabase.from("patient_profiles").select("id,life_stage").eq("id", parsed.data.patientId).maybeSingle(),

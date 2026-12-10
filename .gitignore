@@ -12,3 +12,6 @@ supabase/.temp/
 .DS_Store
 *.log
 .vercel
+skills/
+skills.zip
+.playwright-mcp/

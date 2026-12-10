@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { patientSummarySchema, type PatientSummary } from "@/lib/ai/patient-summary";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/billing/security";
 
 type AiSource = { id: string; sourceType: string; sourceDate: string | null; label: string; data: Record<string, unknown> };
 export type PatientSummaryState = {
@@ -39,6 +40,9 @@ export async function generatePatientAISummary(_previous: PatientSummaryState, f
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { ...emptyState, status: "error", message: "Sign in again before creating a patient summary." };
+
+  const rate = checkRateLimit(`patient-ai:${user.id}`, 8, 60_000);
+  if (!rate.allowed) return { ...emptyState, status: "error", message: `Too many summary requests. Wait ${rate.retryAfterSec}s before trying again.` };
 
   const { data: relationship, error: relationshipError } = await supabase.from("patient_relationships")
     .select("relationship_role,status,can_read,can_write")

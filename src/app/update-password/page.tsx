@@ -45,8 +45,8 @@ export default function UpdatePasswordPage() {
       setMessage("This reset link has expired. Request a fresh password reset link.");
       return;
     }
-    if (password.length < 8) {
-      setMessage("Use at least 8 characters for your new password.");
+    if (password.length < 8 || password.length > 128 || !password.trim()) {
+      setMessage("Use between 8 and 128 non-space characters for your new password.");
       return;
     }
     if (password !== confirmation) {

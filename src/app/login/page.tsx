@@ -31,7 +31,12 @@ export default function LoginPage() {
 
   function nextPath() {
     const requestedPath = new URLSearchParams(window.location.search).get("next");
-    return requestedPath?.startsWith("/") && !requestedPath.startsWith("//") && !requestedPath.includes("\\") ? requestedPath : "/account";
+    return requestedPath?.startsWith("/") &&
+      !requestedPath.startsWith("//") &&
+      !requestedPath.includes("\\") &&
+      !/[\u0000-\u001f\u007f]/.test(requestedPath)
+      ? requestedPath
+      : "/account";
   }
 
   const prepareMfaChallenge = useCallback(async () => {
@@ -75,18 +80,22 @@ export default function LoginPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage("");
     if (!configured) { setMessage("Sign-in is unavailable until a Supabase project is configured."); return; }
+    if (mode === "signup" && (password.length < 8 || password.length > 128 || !/(?=.*[A-Za-z])(?=.*\d)/.test(password))) {
+      setMessage("Use at least 8 characters with both letters and numbers.");
+      return;
+    }
     const destination = nextPath();
     setBusy(true);
     try {
       const supabase = createClient();
       const result = mode === "signin"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}` } });
+        ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
+        : await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}` } });
       if (result.error) setMessage("Sign-in could not be completed. Check your email and password and try again.");
       else if (mode === "signup" && !result.data.session) setMessage("Check your email to confirm the account before signing in.");
       else if (mode === "signin" && await prepareMfaChallenge()) { setMessage(""); }
       else { router.push(destination); router.refresh(); }
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to complete sign-in."); }
+    } catch { setMessage("Unable to complete sign-in. Check your credentials and try again."); }
     finally { setBusy(false); }
   }
 

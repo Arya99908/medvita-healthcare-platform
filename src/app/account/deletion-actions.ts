@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/billing/security";
 
 export type DeletionRequestState = { status: "idle" | "success" | "error"; message: string };
 const passwordSchema = z.string().min(1, "Enter your password to confirm your identity.").max(256);
@@ -15,6 +16,11 @@ export async function requestAccountDeletion(_previous: DeletionRequestState, fo
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user?.email) return { status: "error", message: "Sign in again before requesting account deletion." };
+
+  const rate = checkRateLimit(`deletion-reauth:${user.id}`, 5, 300_000);
+  if (!rate.allowed) {
+    return { status: "error", message: "Too many confirmation attempts. Wait a few minutes and try again." };
+  }
 
   const { data: reauthenticated, error: reauthenticationError } = await supabase.auth.signInWithPassword({ email: user.email, password: parsedPassword.data });
   if (reauthenticationError || reauthenticated.user?.id !== user.id) {

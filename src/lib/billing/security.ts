@@ -3,7 +3,7 @@ type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
 
 /**
- * Lightweight bounded per-instance rate limiter protecting billing API endpoints.
+ * Lightweight bounded per-instance rate limiter protecting billing, auth, export, and AI endpoints.
  */
 export function checkRateLimit(
   key: string,
@@ -39,22 +39,44 @@ export function resetRateLimitsForTest() {
 }
 
 /**
- * Verifies same-origin browser POST requests against Host/Referer/Sec-Fetch-Site.
+ * Extracts a bounded client IP identifier for pre-authentication rate-limit keys.
+ */
+export function getClientIpKey(request?: Request): string {
+  if (!request) return "local";
+  const forwarded = request.headers.get("x-forwarded-for");
+  const realIp = request.headers.get("x-real-ip");
+  const candidate = (forwarded?.split(",")[0] ?? realIp ?? "unknown").trim().slice(0, 64);
+  return candidate || "unknown";
+}
+
+/**
+ * Verifies same-origin browser requests against Sec-Fetch-Site, Origin, Referer, and Host (CORS/CSRF guard).
  */
 export function assertSameOrigin(request: Request): boolean {
   const fetchSite = request.headers.get("sec-fetch-site");
   if (fetchSite === "cross-site") return false;
 
+  const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const host = rawHost?.split(",")[0]?.trim();
+
   const origin = request.headers.get("origin");
-  if (!origin) return true;
-
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!host) return true;
-
-  try {
-    const parsedOrigin = new URL(origin);
-    return parsedOrigin.host === host;
-  } catch {
-    return false;
+  if (origin) {
+    if (!host) return true;
+    try {
+      return new URL(origin).host === host;
+    } catch {
+      return false;
+    }
   }
+
+  const referer = request.headers.get("referer");
+  if (referer && host) {
+    try {
+      return new URL(referer).host === host;
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 }

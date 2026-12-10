@@ -3,6 +3,7 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/billing/security";
 
 const stages = ["infant", "child", "teen-girl", "teen-boy", "adult", "senior"] as const;
 type Stage = typeof stages[number];
@@ -52,6 +53,9 @@ export async function generateDemoSummary(_previous: DemoSummaryState, formData:
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return sampleResult(stage);
+
+  const rate = checkRateLimit(`demo-ai:${user.id}`, 10, 60_000);
+  if (!rate.allowed) return sampleResult(stage);
 
   const sample = samples[stage];
   try {

@@ -8,6 +8,7 @@ import { wellnessCategoryLabels, wellnessSuggestions, type WellnessCategory, typ
 import { buildWellnessProgress, getLocalDayKey } from "@/lib/wellness-summary";
 import { logWellnessEntry, saveWellnessSuggestion, updateWellnessPlan, type WellnessActionState } from "./wellness-actions";
 import { createCalendarAppointment, type AppointmentFormState } from "./actions";
+import { safeHttpsUrl } from "@/lib/security/sanitize";
 
 type Plan = { id: string; title: string; category: string; description: string | null; status: string; created_at: string };
 type Entry = { id: string; plan_id: string | null; record_type: string; value: Json; recorded_at: string };
@@ -87,7 +88,7 @@ export default function WellnessCenter({
       })}</div> : <p className="care-log-empty">No suggestions match this search. Try a different word or category.</p>}
       {selectedSuggestion && <article className="wellness-suggestion-detail"><div className="wellness-detail-title"><div><span className="micro-label">{wellnessCategoryLabels[selectedSuggestion.category].toUpperCase()}</span><h4>{selectedSuggestion.title}</h4></div><CircleHelp size={18} /></div>
         <p><strong>Why it appears:</strong> {selectedSuggestion.why(lifeStage)}</p><p><strong>Intended group:</strong> {selectedSuggestion.ageGroup(lifeStage)}</p><p><strong>Limitations:</strong> {selectedSuggestion.limitation}</p>
-        {selectedSuggestion.sourceUrl ? <p className="wellness-source">Source: <a href={selectedSuggestion.sourceUrl} target="_blank" rel="noreferrer">{selectedSuggestion.sourceLabel}</a></p> : <p className="wellness-source">{selectedSuggestion.sourceLabel}</p>}
+        {safeHttpsUrl(selectedSuggestion.sourceUrl) ? <p className="wellness-source">Source: <a href={safeHttpsUrl(selectedSuggestion.sourceUrl)!} target="_blank" rel="noopener noreferrer">{selectedSuggestion.sourceLabel}</a></p> : <p className="wellness-source">{selectedSuggestion.sourceLabel}</p>}
         {canWrite && <form action={saveAction} className="wellness-inline-form"><input type="hidden" name="patientId" value={patientId} /><input type="hidden" name="suggestionId" value={selectedSuggestion.id} /><button className="primary-button account-submit" type="submit" disabled={saving}><Target size={16} />{saving ? "Saving…" : "Save as a personal goal"}</button></form>}
       </article>}
       {saveState.message && <p className={`account-form-message ${saveState.status}`} role="status">{saveState.message}</p>}

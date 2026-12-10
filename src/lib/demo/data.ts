@@ -1,4 +1,5 @@
 import { isPrivate, inRange } from "./selectors";
+import { sanitizeDownloadFilename } from "@/lib/security/sanitize";
 export type Patient = {
   id: string;
   name: string;
@@ -686,7 +687,7 @@ export function download(name: string, content: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = name;
+  a.download = sanitizeDownloadFilename(name);
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
