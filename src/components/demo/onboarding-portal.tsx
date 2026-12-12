@@ -607,7 +607,7 @@ export function OnboardingPortalDialog({
             <div className="onboarding-toolbar">
               <div>
                 <p className="muted">
-                  Show judges how a new customer signs up with phone, password &amp; DPDP privacy consent.
+                  Create a household account with phone verification, password check, and DPDP privacy consent.
                 </p>
               </div>
               <button type="button" onClick={autofillStep1}>
@@ -1169,8 +1169,8 @@ export function OnboardingPortalDialog({
             <div className="sandbox-notice">
               <Lock size={15} />
               <span>
-                <strong>Sandbox Payment Simulation:</strong> Demonstrates Razorpay / UPI Autopay flow
-                live for judges. No real money is charged.
+                <strong>Sandbox Payment Simulation:</strong> Preview of the Razorpay and UPI Autopay flow.
+                No real money is charged.
               </span>
             </div>
 
