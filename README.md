@@ -1,33 +1,160 @@
-# MEDVITA
+# MEDVITA — Multi-Generational Family Healthcare Operating System
 
 **Your Health. Your Life. One Connected Ecosystem.**
 
-MEDVITA is a life-stage-aware healthcare platform prototype. It combines a public, interactive presentation demo with a separate Supabase-backed account workspace. The demo is designed to showcase the product journey from a family overview through life-stage care, records, coordination, and reporting. It uses fictional data and is not a clinical service.
+MEDVITA is a full-stack healthcare coordination platform combining a **22-module interactive multi-generational prototype** (`/`) with a **Supabase Row-Level Security (RLS) backed account portal** (`/account/*`), **4-tier B2C2B subscription & Razorpay payment infrastructure** (`/pricing`, `/account/billing`, `/api/billing/*`), and **4-step live customer onboarding** (`Customer Onboarding Demo`).
 
-**Live prototype:** [medvita-healthcare-platform.vercel.app](https://medvita-healthcare-platform.vercel.app)
+> **Live Application:** [medvita-healthcare-platform.vercel.app](https://medvita-healthcare-platform.vercel.app)
+> **Public Plans & Billing Showcase:** [medvita-healthcare-platform.vercel.app/pricing](https://medvita-healthcare-platform.vercel.app/pricing)
+> **Market & Revenue Prospectus (PDF):** [`docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf`](docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf)
+> **Legal & Compliance:** [`/privacy`](https://medvita-healthcare-platform.vercel.app/privacy) · [`/terms`](https://medvita-healthcare-platform.vercel.app/terms) · [`/refund-policy`](https://medvita-healthcare-platform.vercel.app/refund-policy)
 
-## Contents
+---
 
-- [Quick start](#quick-start)
-- [Site-wide footer](#site-wide-footer)
-- [The demo, from first screen to last](#the-demo-from-first-screen-to-last)
-- [Customer Onboarding & Commercialization Portal](#customer-onboarding--commercialization-portal)
-- [Profiles and life-stage features](#profiles-and-life-stage-features)
-- [All 22 destinations](#all-22-destinations)
-- [Guided presentation journeys](#guided-presentation-journeys)
-- [Accessibility and supported languages](#accessibility-and-supported-languages)
-- [Clinical safety, ethics, and simulation boundaries](#clinical-safety-ethics-and-simulation-boundaries)
-- [Authenticated account workspace](#authenticated-account-workspace)
-- [Environment configuration](#environment-configuration)
-- [Database and migrations](#database-and-migrations)
-- [Deploying to Vercel](#deploying-to-vercel)
-- [Checks](#checks)
-- [Project map](#project-map)
-- [Prototype limits](#prototype-limits)
+## Executive Summary & Clinical Problem Solved
 
-## Quick start
+Modern urban households suffer from **multi-generational care fragmentation**:
+1. **For Families ("The Sandwich Generation", Ages 30–50):** Working adults simultaneously manage infant feedings/vaccines, adolescent health and privacy, their own preventive labs, and aging parents' blood pressure, diabetes, mobility/fall risks, and daily polypharmacy—scattered across WhatsApp screenshots, plastic bags of torn prescriptions, and disconnected single-stage apps.
+2. **For Doctors & Outpatient Clinics:** Clinicians lose up to **35–45% of a 7–10 minute OPD consultation** reconstructing unordered prescriptions, missed doses, and ungraphed home vitals.
+3. **For Home Caregivers & Remote Adult Children:** Siblings and paid home nurses have no unified daily shift handover sheet, medication verification audit, or 21:00 compliance digest.
 
-Requirements: Node.js 22 or newer and npm.
+**MEDVITA's Solution:** One longitudinal, life-stage-adaptive household health workspace spanning **Infant → Child → Adolescent → Adult → Elderly Care**, connecting patients, family caregivers, and doctors while enforcing strict privacy isolation, ethical safety boundaries, and server-verified B2C2B monetization.
+
+---
+
+## Ethical, Clinical & Demonstration Guardrails
+
+- **100% Synthetic Dataset & Zero Unconsented Patient Media:** All default profiles (`Aarav Sharma`, `Vihaan Mehta`, `Ananya Sharma`, `Kabir Nair`, `Priya Sharma`, `Rajesh Sharma`), prescriptions, labs, and generated customer onboarding samples use fictional data. Zero real patient photographs, videos, or personal EHRs exist anywhere in this repository.
+- **Non-SaMD Clinical Integrity:** MEDVITA is a personal health organization, adherence, and pre-consultation briefing tool—**not** a Software as a Medical Device (SaMD). AI Visit Prep strictly separates recorded facts from missing information and never diagnoses, recommends therapy changes, or alters prescriptions.
+- **Safety Never Behind a Paywall:** Emergency Assistance, the ICE Medical Card (blood group, drug/food allergies, emergency contacts), `tel:` ambulance calling, medication adherence tracking, and Light / Dark / High-Contrast WCAG accessibility controls remain **100% Free Forever**.
+- **Downgrade Read-Preservation:** Canceling or downgrading a paid subscription never deletes, hides, or locks existing medical records, uploaded files, or portable exports (`/api/account/export`).
+
+---
+
+## Market Prospectus & Commercial Viability (Shark Tank Investor Brief)
+
+*(Full financial tables, sector breakdowns, and competitor benchmarking are published in [`docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf`](docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf). Figures below separate external market benchmarks from illustrative operating targets.)*
+
+### 1. Macro Market Opportunity & Indian Digital Health Tailwinds
+- **India Digital Health Market:** Estimated at **$7.63B** (narrow Health-IT scope, *MarketsandMarkets*) to **$10.6B–$19.14B** (broader e-health, *IMARC Group / Custom Market Insights*) in 2025, reaching **$12.81B–$23.78B** in 2026 and projected toward **$23.33B by 2030 (~25.0% CAGR)**.
+- **Public Digital Public Infrastructure (ABDM / ABHA):** With **~99 crore ABHA IDs**, **100+ to 134.4 crore linked health records**, **6.19+ lakh registered health facilities (HFR)**, and **14.5+ lakh registered doctors (HPR)**, MEDVITA positions directly as the consumer/family Personal Health Record (PHR) and Care-Coordination UI layer—rather than building clinical rails from scratch.
+- **Demographic Drivers:** India's 60+ population is projected to reach **~230 million by 2036** alongside rising dual hypertension/diabetes prevalence and urgent demand for privacy-first adolescent health tracking.
+
+### 2. Three Paying Customer Segments & B2C2B Flywheel
+1. **Primary Payer (B2C Household SaaS):** Urban & NRI "Sandwich-Generation" anchors paying **₹1,999/year (~₹28/member/month across 6 profiles)** to coordinate parents, children, caregivers, and doctor visits.
+2. **Channel Partner & Secondary Payer (B2B2C Clinics):** Independent pediatricians, internal-medicine physicians, and geriatric clinics paying **₹999/doctor/month** for pre-organized patient visit summaries and issuing **14-day Patient QR Trial Passes (`MEDVITACLINIC14`)** at OPD/discharge—driving low-CAC patient onboarding.
+3. **Consent-Led Partner Ecosystem:** Strictly opt-in pharmacy refills and lab test scheduling triggered by user action (zero resale or brokerage of raw health data).
+
+### 3. Competitive Moat Comparison
+
+| Platform / Category | Strengths | Structural Gap Filled by MEDVITA |
+| :--- | :--- | :--- |
+| **Hospital Portals (Apollo / Max / Practo)** | Appointment booking & single-chain lab PDFs | Siloed to one provider; zero home daily vitals, infant feeding logs, or caregiver shift handovers |
+| **E-Pharmacies (Tata 1mg / PharmEasy)** | Medicine delivery & diagnostic discounts | Transactional commerce; no longitudinal 4-life-stage memory or adolescent privacy separation |
+| **Apple Health / Google Health** | Wearable telemetry (steps, heart rate) | Hardware/OS-locked; lacks Indian family caregiving hierarchies, infant feeds, or prescription slots |
+| **Single-Stage Apps (Flo / BabyChakra)** | Deep single-niche UI | Fragments a household across 4–5 separate apps; excludes elders and multi-member coordination |
+| **MEDVITA** | **Unified Household Health OS** | **4 Life Stages + Caregiver Handovers + Adolescent Privacy Shield + OCR/AI Visit Prep + Dual-Line BP Analytics** |
+
+### 4. Target Unit Economics & 36-Month Illustrative Trajectory
+- **Serverless Variable Cost (Target COGS):** Next.js + Supabase Postgres + bounded OCR/AI quotas target **~₹20–₹35 / paying family / month** (`>75–85%` target gross margin).
+- **Customer Acquisition & Retention Targets:** Clinic QR pass distribution targets a blended CAC of **₹400–₹700**, paired with multi-year family lock-in (**75–85% target annual retention** across recurring elder chronic care and 5-year pediatric schedules), yielding **LTV:CAC ≥ 6x–8x** and **< 4-month payback target**.
+- **36-Month Illustrative Capture (SOM Benchmark):** `100,000` paying Family Plus households at `₹1,999/yr` ≈ **₹20 Cr (~$2.4M) ARR** (excluding Clinic B2B & opt-in partner uplift).
+
+---
+
+## Commercial Subscription Architecture (`/pricing` & `/account/billing`)
+
+Authoritatively defined in [`src/lib/billing/plans.ts`](src/lib/billing/plans.ts) and enforced server-side in Supabase (`subscriptions`, `webhook_events`, `trial_promo_codes` tables):
+
+| Tier | Monthly | Annual | Target Segment | Key Entitlements |
+| :--- | :---: | :---: | :--- | :--- |
+| **Care Free** | **₹0** | **₹0 / forever** | Individual users & safety baseline | **1 profile**, Emergency ICE Card & `tel:` ambulance dialler (**always free**), allergy warnings, **5 active meds** (4-slot adherence), **30-day vitals** (7D trend), **5 docs (25 MB)**, **5 upcoming events**, **2 habits**, **1 AI sample/mo**, Dark & High-Contrast accessibility |
+| **Family Plus** *(Most Popular)* | **₹249/mo** | **₹1,999/yr** | Families & NRI caregivers *(~₹28/member/mo)* | **Up to 6 profiles** across all 4 life stages, **Adolescent Privacy Shield** (excluded from shared views), unlimited meds & history, dual-line **7D/14D/30D/All** charts + PDF/Print exports, **4 caregiver invites** + shift handovers, **5 GB encrypted vault + OCR extraction**, **unlimited AI Visit Prep**, recurring `.ics` calendar sync, 14-day risk-free trial |
+| **Care Pro** | **₹499/mo** | **₹3,999/yr** | Intensive eldercare & home nursing | Up to **12 profiles**, **unlimited caregivers/home nurses**, **25 GB high-res imaging/discharge vault**, priority missed-task escalations, ABDM PHR sync roadmap |
+| **Clinic B2B** | **₹999/mo** | **₹9,990/yr** | Pediatricians, physicians & geriatric clinics | **Verified Doctor Dashboard**, shared patient summaries, clinician-entered notes cleanly separated from AI content, **10 co-branded 14-day Family Plus QR trial passes / month** |
+
+> **Collaborator Exemption:** Invited caregivers (`/account/care`) and verified doctors (`/account/doctor`) operating on a household owner's shared patient profile are never forced to purchase their own subscription to record shift tasks or clinical notes.
+
+---
+
+## Complete Product Functionality Inventory
+
+### A. Interactive 4-Step Live Customer Onboarding & Payment Demo (`Customer Onboarding Demo`)
+Accessible cleanly from the topbar/sidebar on `/`:
+1. **Step 1 — Account Setup & DPDP Consent:** Account holder name, email, phone (+91 interactive Demo OTP verification), primary care goal, password strength meter, DPDP Act 2023 minor/privacy consent, plus 1-click **Auto-fill sample customer**.
+2. **Step 2 — Comprehensive Patient / Elderly Health Intake:** Demographic fields, relationship, life stage auto-suggestion (`Infant` → `Elderly`), Blood Group, Height/Weight with **live read-only BMI calculation**, Baseline BP (Systolic/Diastolic), Blood Glucose, Patient Phone, **Primary Caretaker Name & Phone**, Secondary Emergency Contact, Attending Doctor/Hospital, Chronic Condition chips, Drug/Food Allergy tags, **Mobility & Fall-Risk Status**, Cognitive Medication Check-off toggle, Dietary preference, Teen Privacy Shield / High-Contrast quick toggles, and a custom **Starter Medication Builder** (Morning/Afternoon/Evening/Night slots).
+3. **Step 3 — Live Dynamically Populated Workspace:** Launches all 22 MEDVITA modules for the newly registered patient profile—populated with their entered vitals, emergency contacts, medications, caregiver tasks, and Free-tier quota banner (`1/1 slots`) + contextual upgrade gates.
+4. **Step 4 — Subscription Portal & Payment Checkout Interface:** Compares Care Free vs. Family Plus / Care Pro / Clinic B2B with Monthly/Annual toggle (`Save ~33%`), opens a Razorpay-style Checkout modal (**UPI / Autopay QR, Card, Netbanking**, transparent *"Sandbox Payment Simulation — No real charge processed"* banner), activates **`Family Plus Active`**, and immediately unlocks multi-member additions (`1/6 slots`).
+
+### B. All Four Clinical Life-Stage Modules
+| Life Stage | Sample Persona | Every Implemented Clinical Record & Workflow |
+| :--- | :--- | :--- |
+| **Infant & Child Health** | `Aarav Sharma (9m)` & `Vihaan Mehta (8y)` | Milk quantity, breastfeeding & formula logs; bowel/loose motion frequency, vomiting frequency, fever temperature, urination & wet diapers; sleep tracking; weight & height measurements with trend charts; vaccination history & schedule reminders; developmental milestones; pediatric consultation records & summaries. |
+| **Adolescent Health** | `Ananya Sharma (16y)` & `Kabir Nair (16y)` | Gender-appropriate pathways: female menstrual tracking, calendar, cycle duration chart, flow & symptom logs excluded from male/shared summaries; male puberty & physical/sexual wellness education; acne, hygiene, emotional wellbeing, nutrition, exercise, and sleep logs; **Adolescent Privacy Shield** keeping private personal journal notes out of general family/caregiver views. |
+| **Adult Health** | `Priya Sharma (42y)` | Hypertension & Type 2 diabetes tracking, Systolic/Diastolic BP monitoring, fasting/post-meal blood glucose logs, weight, activity/exercise minutes, nutrition, sleep, medication adherence, lab records, preventive checks, and doctor appointments. |
+| **Elderly Care** | `Rajesh Sharma (72y)` | Chronic condition monitoring, polypharmacy management, symptom logs (**vomiting, loose motions, fever, pain, dizziness, falls, breathlessness**), **appetite & hydration**, sleep, **walking frequency & mobility**, BP & blood glucose trends, hospitalization & discharge history, caregiver shift assignments, ICE emergency contacts, and structured **Health Handover** generator. |
+
+### C. Complete 22-Module Platform Directory
+1. **Overview Dashboard** — Patient summary strip (`Today's care summary`), interactive family Care Orbit switcher, sparkline vitals cards, primary trend chart, medication quick-toggles, urgent-symptom safety banners, quick task completion, and visit-prep entry point.
+2. **My Health Profile** — Complete demographic record, allergies banner, blood group, conditions, surgical history, physician/hospital details, dietary & lifestyle context, caregiver phone numbers, and edit modal.
+3. **Child Health** — Dedicated infant/school-age logging cards, age-appropriate milestone tracker, immunization schedule, and growth trend panel.
+4. **Adolescent Health** — Gender-scoped clinical pathways, educational guidance, cycle/acne/wellbeing logs, and strict private-entry isolation controls.
+5. **Adult Health** — Chronic BP/glucose correlation panel, preventive reminders, lab history link-ins, and consultation prep shortcuts.
+6. **Elderly Care** — Frailty/fall-risk monitoring bar, vital summary, hospital admission/discharge view, one-click `SOS · CALL AMBULANCE`, and caregiver coordination.
+7. **Medical History** — Full filterable timeline across dates, categories, sources (`Verified`, `Unverified`, `Demo`), document attachments, and add/edit/delete workflows.
+8. **Medical Documents & OCR** — Local PDF/PNG/JPG/TXT uploads (demo limit `1.5 MB`; Supabase account limit `4 MB`), file validation, instant preview, download, search, delete + **Lab Report PDF Auto-Parser** preview + client/local English OCR (`PDF.js` & `Tesseract.js` WASM in `public/ocr/`) extracting separated date/patient/medicine/lab/finding candidates.
+9. **Medication Management** — Active prescriptions with strength/dosage, frequency, prescribing doctor, start/end dates, refill counts; automatic grouping into **Morning, Afternoon, Evening, and Night** schedules; Taken/Missed/Paused/Discontinued buttons; duplicate & missing-prescriber caution banners; administration history log; opt-in **Partner Pharmacy Refill** link preview.
+10. **AI Health Intelligence** — Deterministic frontend organizer (or server-gated AI summary in `/account/patients/[patientId]` when `AI_GATEWAY_API_KEY` is present) with 7 curated clinical prompts + custom question input, longitudinal comparisons, symptom frequency, missing-data identification, saved reports log, and `.txt`/print export.
+11. **Remedies & Wellness** — Profile-aware holistic guidance filtered cleanly with medical precaution banners, search, category filters, and personal plan saving.
+12. **Exercise** — Age-calibrated mobility, balance, walking, flexibility, and strength suggestions + custom weekly goals, dated completion logging, progress meters, and undo controls.
+13. **Food & Nutrition** — Age/condition/allergy-aware breakfast, lunch, dinner, snack, and hydration suggestions + meal preferences and log tracking.
+14. **Habits & Lifestyle** — Sleep, hydration, stress management, hygiene, walking, and adherence habit goals with streak & weekly progress tracking.
+15. **Medical Calendar** — Interactive **Month, Week, Day, and Agenda** views; doctor visits, hospital admissions/discharges, lab tests, vaccinations, follow-ups, caregiver shifts, and medication reminders; recurrence (`daily`/`weekly`/`monthly`), duplicate detection, status completion/cancellation, and **`.ics` calendar export** (`/account/calendar/export`).
+16. **Caregiver Management** — Multi-caregiver directory with role/permission definitions, daily care task assignment & completion/missed tracking, **21:00 WhatsApp Guardian Digest** preview with simulated `TAKEN` logging, activity log, and downloadable **Health Handover Snapshots**.
+17. **Doctor Dashboard** — Household patient switcher, longitudinal history review, shared meds/labs/trends (excluding private teen records), follow-up scheduling, **Clinician-Authored Clinical Notes** strictly separated from patient notes & AI content, consultation report export, and **Clinic B2B 14-Day QR Trial Pass (`MEDVITACLINIC14`)** generator.
+18. **Hospital Records** — Dedicated view of admissions, discharge summaries, OPD visits, and linked laboratory/imaging documents.
+19. **Emergency Assistance** — High-visibility banner, configured regional/national ambulance numbers (`108` / `112`) with confirmation & `tel:` dial action, Primary & Secondary Caregiver calling cards, verified Medical Emergency ICE Card (blood group, allergies, chronic conditions, doctor/hospital), user-initiated geolocation coordinates disclosure, and honest escalation log.
+20. **Analytics & Reports** — Multi-metric interactive SVG charts (`Blood pressure` dual systolic/diastolic, `Blood glucose`, `Weight`, `Temperature`, `Sleep`, `Menstrual cycle duration`) with `7D / 14D / 30D / All` ranges, hover crosshair + tooltip, keyboard scrubbing (`ArrowLeft`/`ArrowRight`/`Home`/`End`), summary stat strip (Latest / Average / Range), symptom frequency breakdown, medication adherence percentage, wellness progress comparison, and browser Print/PDF clinical summary export.
+21. **Notifications** — Categorized alert inbox, read/unread toggle, category filtering, badge counters, and notification preference switches.
+22. **Settings** — Quick patient switching, UI navigation translation (**English, Hindi, Kannada**), Display Themes (**Light, Dark, High Contrast**), Large Text scaling toggle, privacy reminders, configurable emergency number, JSON backup download, and confirmed Reset to original synthetic data.
+
+---
+
+## Authenticated Account Workspace & Security Architecture
+
+Separate from `/` (public frictionless presentation workspace), `/login` and `/account/*` provide multi-tenant Supabase Postgres storage and server enforcement:
+
+| Route | Function |
+| :--- | :--- |
+| `/pricing` | Public 4-tier pricing comparison (`Monthly` vs. `Annual`), Free vs. Paid matrix & ethical safety guarantees |
+| `/login`, `/reset-password`, `/update-password` | Supabase Auth email/password sign-in, signup, and verified recovery flows |
+| `/account` | Household dashboard, patient profile creation (enforced against Free 1-profile vs. Paid plan entitlements), DPDP account deletion request & `/api/account/export` JSON portability |
+| `/account/billing` | Live subscription status, quota progress meters, Clinic trial promo redemption (`/api/billing/redeem-trial`), Razorpay checkout (`/api/billing/checkout`), and cancellation confirmation (`/api/billing/cancel`) |
+| `/account/patients/[patientId]` & `/reports` | Life-stage patient records, medicine schedules, OCR uploads, AI consultation brief, and printable 7/30/90/365-day clinical reports |
+| `/account/care`, `/account/calendar`, `/account/notifications`, `/account/security` | Shared caregiver shift tasks, `.ics` calendar feed, notification preferences, and MFA/TOTP enrollment |
+| `/account/doctor` & `/account/doctor/patients/[patientId]` | Verified doctor portal for consented read-only patient review and clinician-entered notes |
+| `/account/admin` | Role-restricted administrator verification & account deletion review queue |
+| `/privacy`, `/terms`, `/refund-policy` | DPDP Act 2023 privacy policy, non-SaMD clinical terms, and subscription refund/cancellation policy |
+
+### Technical Security Posture
+- **PostgreSQL Row-Level Security (RLS):** Tenant-isolated ownership, collaborator scoping, Adolescent private journal exclusion from family/doctor queries, and read-only `subscriptions` visibility (`INSERT`/`UPDATE`/`DELETE` restricted strictly to verified server/webhook callers).
+- **Cryptographic Payment Security:** Server-authoritative minor-unit pricing (`paise`), constant-time `crypto.timingSafeEqual` verification on Razorpay webhooks (`/api/billing/webhook`) and client checkout verification (`/api/billing/verify`), plus strict replay idempotency via `webhook_events`.
+- **HTTP & XSS Defense:** Strict Content Security Policy (`default-src 'self'`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, Zod schema validation, and download/filename sanitization (`src/lib/security/sanitize.ts`).
+
+---
+
+## Verification Status
+
+Validated against clean `npm` runs:
+- **Unit & Integration Tests:** **252 passing tests across 44 Vitest files** (`npm test`), covering demo workflows, 4-step customer onboarding & billing entitlements, Razorpay HMAC-SHA256 webhook verification & replay idempotency, patient access control, OCR candidate extraction, report generation, and security audit assertions.
+- **Static & Build Checks:** Clean ESLint (`npm run lint`), TypeScript (`npm run typecheck`), and production Next.js 16 Turbopack build (`npm run build`) across all 29 routes.
+- **Database Schema & RLS (`supabase/`):** Tested migration lineage including billing entitlements (`20261211000000_subscriptions_and_entitlements.sql`, `20261211000100_clinic_promo_codes.sql`) and pgTAP policy suites (`supabase/tests/`).
+
+---
+
+## Quick Start & Environment Configuration
+
+Requirements: **Node.js >= 22** and **npm**.
 
 ```bash
 git clone https://github.com/Arya99908/medvita-healthcare-platform.git
@@ -36,165 +163,19 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The root page opens the synthetic demo. No Supabase account, AI key, or database setup is needed to explore it.
+Open [http://localhost:3000](http://localhost:3000). The root interactive workspace, onboarding portal, `/pricing`, and legal routes run out of the box with zero external API keys required.
 
-For a production-mode local run:
-
-```bash
-npm run build
-npm run start
-```
-
-## Site-wide footer
-
-Every site route displays this copyright footer, including the demo, sign-in, and account pages:
-
-(© 2026 MedVita. All Rights Reserved. Original software, source code, design and documentation. Unauthorised reproduction or distribution is prohibited. Created by Rahul Arya AV )
-
-## The demo, from first screen to last
-
-1. **Start at Overview.** Review the selected profile, latest fictional measurements, trend chart, medicine schedule, recent events, appointments, care circle, tasks, and wellness entry point.
-2. **Choose a person.** Use the profile selector to switch among six life stages. The overview, chart, records, and tools update for the selected profile.
-3. **Open a care area.** Visit a life-stage screen or another destination from the sidebar. On small screens, open the navigation drawer. Hash navigation lets you link directly to a screen, for example `/#Medical%20History`.
-4. **Record or coordinate care.** Add or edit a fictional observation, medicine, appointment, document, task, or wellness activity. Changes persist in this browser and can be reviewed in history, calendar, analytics, and reports.
-5. **Explore connections.** Review a medical timeline, prepare a deterministic demo summary, set a personal wellness goal, create a caregiver handover, or open the doctor demonstration view.
-6. **Present the story.** Select **Explore the guided demo** for a prepared journey, or turn on **Presentation mode** to reduce interface distractions. Use Settings to restore the original sample data between demonstrations.
-
-The demo clock is fixed at **20 November 2026**. Calendar and record times use **Asia/Kolkata (IST, UTC+05:30)**.
-
-## Customer Onboarding & Commercialization Portal
-
-- **4-Step Live Onboarding Flow (`Customer Onboarding Demo`)**: Demonstrates household registration with mobile/password validation and DPDP Act 2023 consent attestation, followed by full health intake (demographics, live read-only BMI, baseline blood pressure/glucose, allergies, mobility/fall risk, caretaker phone, and starter medications), dynamically generating an active workspace profile across all 22 modules.
-- **Subscription Tiers & Ethical Safety Invariants (`/pricing`, `/account/billing`)**:
-  - **Care Free (`₹0`)**: 1 profile, Emergency ICE medical card, `tel:` ambulance dialler link, allergy badges, core 4-slot medication tracking, and Light/Dark/High-Contrast accessibility (emergency safety & accessibility are **never** paywalled).
-  - **Family Plus (`₹249/mo` or `₹1,999/yr`, 14-day trial)**: Up to 6 family profiles across all four life stages, Adolescent Privacy Shield, dual-line BP charts & PDF doctor exports, Caregiver Shift Handovers, 5 GB vault with OCR tools, and `.ics` calendar sync.
-  - **Care Pro (`₹499/mo` or `₹3,999/yr`) & Clinic B2B (`₹999/doctor/mo`)**: Expanded eldercare nursing workflows, 25 GB imaging archives, Verified Doctor Dashboard onboarding, and clinic 14-day patient QR pass (`MEDVITACLINIC14`).
-- **Payment & Webhook Verification (`/api/billing/*`)**: Server-authoritative plan pricing in minor units (`paise`), constant-time HMAC-SHA256 webhook/checkout verification (`crypto.timingSafeEqual`), webhook replay idempotency via `webhook_events`, and a transparent Sandbox Checkout preview when merchant keys are inactive.
-- **B2C2B & Ecosystem Workflows**: Interactive demonstrations for WhatsApp Guardian Medication Nudge previews, Lab PDF Auto-Parser previews, and opt-in Partner Pharmacy Refill links cleanly integrated into their respective clinical tabs.
-
-## Profiles and life-stage features
-
-All six profiles are fictional and can be switched without leaving the demo:
-
-| Profile | Demo focus |
-| --- | --- |
-| Aarav Sharma · 9 months | Infant feeding, sleep, growth observations, vaccinations, and caregiver notes |
-| Vihaan Mehta · 8 years | School-age growth, sleep, activity, vaccination, and school/play observations |
-| Ananya Sharma · 16 years | Adolescent girl wellbeing, menstrual history, privacy-aware notes, and healthy routines |
-| Kabir Nair · 16 years | Adolescent boy wellbeing, puberty education, activity, sleep, and private questions |
-| Priya Sharma · 42 years | Adult health, reported hypertension and diabetes context, medicines, and preventive records |
-| Rajesh Sharma · 72 years | Senior care, chronic-condition context, mobility, medicines, family coordination, and hospital history |
-
-Profile details, allergies, conditions, measurements, prescriptions, appointments, and care events are sample values for the presentation. They are not verified patient information.
-
-## All 22 destinations
-
-| Destination | What the prototype demonstrates |
-| --- | --- |
-| **Overview** | Profile-specific summary, recent measurements and charts, scheduled medicines, upcoming visits, care team, tasks, and shortcuts. |
-| **My Health Profile** | Demographic and care-context details, including reported allergies, conditions, history, clinician, hospital, contact, and lifestyle information. |
-| **Child Health** | Infant and school-age observation forms for feeding, bowel movements, vomiting, diapers, temperature, sleep, growth, vaccination, and milestones. |
-| **Adolescent Health** | Female and male educational views, wellbeing records, and sensitive personal entries excluded from shared demo views. Menstrual details appear only in the girl profile. |
-| **Adult Health** | Vitals, activity, symptoms, prevention, laboratory and consultation records. |
-| **Elderly Care** | Symptoms, mobility and hydration observations, medicines, caregiver tasks, clinician instructions, handovers, and emergency access. |
-| **Medical History** | Filterable chronological record timeline with date/category filters, source and demo-verification labels, linked document previews, and add/edit/delete actions. |
-| **Medical Documents** | Local PDF, image, or text uploads; metadata, search, preview, download, removal, and correction of clearly mock extraction fields. |
-| **Medications** | Fictional prescription schedules, four daily time groups, date ranges, refill details, taken/missed dose records, and prescription history. |
-| **AI Health Intelligence** | Deterministic summaries based on the selected fictional records, suggested or custom questions, historical comparisons, missing-information prompts, saved reports, and downloads. |
-| **Remedies & Wellness** | Educational wellness centre with profile-specific recommendations and precautions. |
-| **Exercise** | Movement recommendations, saved plans, personal weekly goals, dated completions, progress, and undo. |
-| **Food & Nutrition** | Meal and hydration education, recorded preference, allergy context, and activity tracking. |
-| **Habits & Lifestyle** | Sleep, hygiene, routines, personal goals, and dated activity tracking. |
-| **Medical Calendar** | Month, week, day, and agenda views; event categories; create/edit/delete, status, recurrence, reminders, and ICS export. Duplicate event entries are checked. |
-| **Caregiver Management** | Fictional care contacts, role/permission demonstrations, care tasks, medication administration, activity history, and handover summaries. |
-| **Doctor Dashboard** | Profile switching, shared records, prescriptions, trends, follow-up scheduling, and separately labelled clinician-note demonstrations. |
-| **Hospital Records** | Filtered visits, admissions, discharge, and clinical history with linked document references. |
-| **Emergency Assistance** | Emergency information, confirmation flow, local location request, and device dialler links for configured numbers. |
-| **Analytics & Reports** | Measurement trends, symptom and adherence summaries, wellness progress, date ranges, report previews, downloads, and browser print. |
-| **Notifications** | Simulated in-app notices with read/unread and category filters, badge counts, and preferences. |
-| **Settings** | Profile, navigation language, theme, high contrast, larger text, confidentiality reminders, emergency number, export, and confirmed demo reset. |
-
-## Guided presentation journeys
-
-Choose **Explore the guided demo** in the sidebar to start a prepared sequence. **Next stop** advances the story; **Finish journey** returns to the chooser.
-
-1. **A growing start** — child health → profile → analytics → demo summary.
-2. **Space to grow** — adolescent health → wellness → calendar.
-3. **Everyday prevention** — adult health → medications → analytics.
-4. **Care that stays connected** — senior care → history → medication → hospital records → caregiver handover → demo summary → doctor view.
-5. **One health ecosystem** — wellness → exercise → nutrition → habits → calendar → hospital history → emergency → caregiver management → notifications.
-
-For a clean pitch, reset the demo in **Settings**, enable **Presentation mode**, then start a journey. Reset removes this browser's demo edits and local uploads.
-
-## Accessibility and supported languages
-
-- Responsive desktop, tablet, and mobile layout with a mobile navigation drawer.
-- Keyboard focus styles, dialog controls, search, larger text and controls, high contrast, and light/dark themes.
-- English interface content with Hindi and Kannada translations for the main navigation labels. Health content itself remains in English.
-- Optional browser speech output and search dictation. These controls are user initiated and depend on browser support and permissions.
-- Error recovery controls keep the navigation available if a demo screen fails.
-
-## Clinical safety, ethics, and simulation boundaries
-
-- **100% Synthetic Profiles & Zero Unconsented Patient Media**: All six default personas (`Aarav Sharma`, `Vihaan Mehta`, `Ananya Sharma`, `Kabir Nair`, `Priya Sharma`, `Rajesh Sharma`) and sample medical records/documents are completely fictional. No real patient photographs, videos, or personal medical records are included anywhere in this repository.
-- **Non-SaMD Clinical Boundary**: MEDVITA is a longitudinal personal health organizer and consultation preparation assistant—not a Software as a Medical Device (SaMD). AI summaries strictly distinguish recorded facts from missing information and never issue diagnoses or modify prescriptions autonomously.
-- **DPDP Act 2023 Alignment & Privacy Routes (`/privacy`, `/terms`, `/refund-policy`)**: Minor profile registration captures verifiable guardian attestation; sensitive adolescent cycle and personal journal entries are isolated via the Adolescent Privacy Shield; authenticated storage enforces PostgreSQL Row-Level Security (`RLS`) without resale of raw health data.
-- **Downgrade Read-Preservation**: Canceling or downgrading a paid subscription never locks, deletes, or hides previously stored medical records or exports (`/api/account/export`).
-- **Demo Storage & Action Limits**: Root demo changes remain local to the browser (`localStorage`); uploaded demo files stay local; simulated WhatsApp nudges, mock extractions, and emergency `tel:` triggers clearly distinguish user-initiated preview actions from live external dispatch.
-
-## Authenticated account workspace
-
-The root demo is separate from the existing account-backed application. Account pages use Supabase Auth and row-level security (RLS); they require the project's Supabase environment variables and a signed-in user.
-
-| Route | Purpose |
-| --- | --- |
-| `/pricing` | Public 4-tier subscription showcase (`Care Free`, `Family Plus`, `Care Pro`, `Clinic B2B`) |
-| `/login` | Account sign-in and registration |
-| `/reset-password` and `/update-password` | Password recovery flow |
-| `/account` | Signed-in profile and linked patient records |
-| `/account/billing` | Live subscription status, usage quota meters, promo redemption & cancellation portal |
-| `/account/doctor` | Professional registration and consented doctor workspace |
-| `/account/admin` | Restricted administrator review tools |
-| `/account/care` | Care task list |
-| `/account/calendar` | Account calendar and ICS export |
-| `/account/notifications` | Account notification center and preferences |
-| `/account/security` | Account security and multi-factor settings |
-| `/privacy`, `/terms`, `/refund-policy` | DPDP Act 2023 privacy, non-SaMD terms & cancellation policy pages |
-
-The account workspace has patient-owned profiles, consent-scoped caregiver/doctor access, record timelines, medication schedules and status events, document library, optional local OCR, wellness center, care tasks, appointments, emergency history, reports, and account export. Doctors cannot alter general patient records through the demo doctor dashboard; account clinical notes and AI-summary reviews follow separate consent rules. See [administrator setup](docs/admin-setup.md), [frontend architecture](docs/FRONTEND_ARCHITECTURE.md), and [delivery notes](docs/FINAL_FRONTEND_INTEGRATION.md) for more detail.
-
-## Environment configuration
-
-The presentation demo works without environment variables. To use account sign-in and Supabase-backed routes:
+To connect Supabase Auth, Database RLS, AI Visit Summaries, or live Razorpay billing:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Never put a Supabase service-role key in browser code or commit `.env.local`.
+Configure in `.env.local` (and Vercel project environment variables for production):
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- Server-only secrets (never exposed to browser code or committed): `SUPABASE_SERVICE_ROLE_KEY`, optional `AI_GATEWAY_API_KEY` + `MEDVITA_AI_MODEL`, optional `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` + `RAZORPAY_WEBHOOK_SECRET`.
 
-Optional live account summaries require server-side `AI_GATEWAY_API_KEY` and `MEDVITA_AI_MODEL`, and live payment gateway checkouts use `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` (kept strictly server-side; without gateway keys, billing degrades safely to Sandbox Preview). Account summaries are subject to patient consent and server-side RLS filtering. The root presentation demo continues to use synthetic data.
-
-## Database and migrations
-
-The Supabase schema, RLS policies, storage configuration, and account features are part of this repository under [`supabase/`](supabase/). Use a dedicated MedVita Supabase project and review the migration files before applying them to any environment. The final frontend prototype archive did not require schema changes: its new presentation screens use the existing local demo data model and browser storage.
-
-The project’s Supabase Auth Site URL and callback allow-list include the canonical production URL. Do not run migrations against another product's database.
-
-## Deploying to Vercel
-
-The GitHub `main` branch is connected to the Vercel project. A push to `main` triggers a production deployment. The public production URL is [medvita-healthcare-platform.vercel.app](https://medvita-healthcare-platform.vercel.app); the root presentation demo is accessible without Vercel team login. Account routes still require Supabase authentication.
-
-To deploy manually from an authenticated Vercel CLI session:
-
-```bash
-vercel deploy --prod
-```
-
-Configure Supabase values in the Vercel project's environment settings before expecting account routes to work. Add AI Gateway variables only when enabling the optional account-summary integration.
-
-## Checks
-
+### Checks
 ```bash
 npm run lint
 npm run typecheck
@@ -202,21 +183,25 @@ npm test
 npm run build
 ```
 
-The current merged repository passes **252 Vitest tests across 44 test files**, clean TypeScript (`tsc --noEmit`), clean ESLint (`eslint .`), and a successful Next.js production build across all 29 app routes. See [final frontend integration](docs/FINAL_FRONTEND_INTEGRATION.md) for earlier integration baseline notes.
+---
 
-## Project map
+## Project Map
 
 ```text
-src/app/                  Next.js pages, account routes, and API routes
-src/components/demo/      Presentation demo screens and shared UI
-src/lib/demo/             Fictional profile data and demo selectors
-src/app/medvita-demo.css  Demo-specific responsive and accessibility styles
-supabase/migrations/      Database schema and policy migrations
-supabase/tests/           Database policy and access tests
-tests/                    Frontend and application unit tests
-docs/                     Architecture, deployment, setup, and delivery notes
+src/app/                  Next.js App Router pages, legal routes, API endpoints & account views
+src/components/demo/      22-module workspace, Chart engine, Onboarding & Payment portal, Shark Tank panels
+src/lib/billing/          Canonical subscription tiers, INR/USD/paise pricing, entitlement checks & rate limiting
+src/lib/demo/             6 synthetic life-stage profiles, selectors, date logic & consultation report builder
+src/lib/security/         Input/filename sanitization & server security helpers
+supabase/migrations/      PostgreSQL schema, RLS policies, billing & promo code migrations
+supabase/tests/           pgTAP RLS isolation and policy test suites
+docs/                     Market & Revenue Prospectus PDF, architecture & delivery docs
+tests/                    Cross-app integration and audit suites
 ```
 
-## Prototype limits
+---
 
-MEDVITA is a demonstration, not a clinical product. Health values are user-entered or synthetic and remain unverified. The fixed demo date does not advance with the clock. Calendar recurrence supports daily, weekly, and monthly series, without per-occurrence exceptions or timezone selection. Charts show recorded values; they do not calculate clinical interpretations or growth percentiles. Browser storage has finite capacity (demo uploads are limited to 1.5 MB per file) and is not secure medical-record storage. No regulatory, clinical-validation, or production-readiness claim is made.
+## Copyright & Authorship Footer
+
+Every application route displays:
+`© 2026 MedVita. All Rights Reserved. Original software, source code, design and documentation. Unauthorised reproduction or distribution is prohibited. Created by Rahul Arya AV`
