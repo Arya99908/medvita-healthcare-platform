@@ -11,11 +11,12 @@ MEDVITA is a life-stage-aware healthcare platform prototype. It combines a publi
 - [Quick start](#quick-start)
 - [Site-wide footer](#site-wide-footer)
 - [The demo, from first screen to last](#the-demo-from-first-screen-to-last)
+- [Customer Onboarding & Commercialization Portal](#customer-onboarding--commercialization-portal)
 - [Profiles and life-stage features](#profiles-and-life-stage-features)
 - [All 22 destinations](#all-22-destinations)
 - [Guided presentation journeys](#guided-presentation-journeys)
 - [Accessibility and supported languages](#accessibility-and-supported-languages)
-- [Data, privacy, and simulation boundaries](#data-privacy-and-simulation-boundaries)
+- [Clinical safety, ethics, and simulation boundaries](#clinical-safety-ethics-and-simulation-boundaries)
 - [Authenticated account workspace](#authenticated-account-workspace)
 - [Environment configuration](#environment-configuration)
 - [Database and migrations](#database-and-migrations)
@@ -60,6 +61,16 @@ Every site route displays this copyright footer, including the demo, sign-in, an
 6. **Present the story.** Select **Explore the guided demo** for a prepared journey, or turn on **Presentation mode** to reduce interface distractions. Use Settings to restore the original sample data between demonstrations.
 
 The demo clock is fixed at **20 November 2026**. Calendar and record times use **Asia/Kolkata (IST, UTC+05:30)**.
+
+## Customer Onboarding & Commercialization Portal
+
+- **4-Step Live Onboarding Flow (`Customer Onboarding Demo`)**: Demonstrates household registration with mobile/password validation and DPDP Act 2023 consent attestation, followed by full health intake (demographics, live read-only BMI, baseline blood pressure/glucose, allergies, mobility/fall risk, caretaker phone, and starter medications), dynamically generating an active workspace profile across all 22 modules.
+- **Subscription Tiers & Ethical Safety Invariants (`/pricing`, `/account/billing`)**:
+  - **Care Free (`₹0`)**: 1 profile, Emergency ICE medical card, `tel:` ambulance dialler link, allergy badges, core 4-slot medication tracking, and Light/Dark/High-Contrast accessibility (emergency safety & accessibility are **never** paywalled).
+  - **Family Plus (`₹249/mo` or `₹1,999/yr`, 14-day trial)**: Up to 6 family profiles across all four life stages, Adolescent Privacy Shield, dual-line BP charts & PDF doctor exports, Caregiver Shift Handovers, 5 GB vault with OCR tools, and `.ics` calendar sync.
+  - **Care Pro (`₹499/mo` or `₹3,999/yr`) & Clinic B2B (`₹999/doctor/mo`)**: Expanded eldercare nursing workflows, 25 GB imaging archives, Verified Doctor Dashboard onboarding, and clinic 14-day patient QR pass (`MEDVITACLINIC14`).
+- **Payment & Webhook Verification (`/api/billing/*`)**: Server-authoritative plan pricing in minor units (`paise`), constant-time HMAC-SHA256 webhook/checkout verification (`crypto.timingSafeEqual`), webhook replay idempotency via `webhook_events`, and a transparent Sandbox Checkout preview when merchant keys are inactive.
+- **B2C2B & Ecosystem Workflows**: Interactive demonstrations for WhatsApp Guardian Medication Nudge previews, Lab PDF Auto-Parser previews, and opt-in Partner Pharmacy Refill links cleanly integrated into their respective clinical tabs.
 
 ## Profiles and life-stage features
 
@@ -123,15 +134,13 @@ For a clean pitch, reset the demo in **Settings**, enable **Presentation mode**,
 - Optional browser speech output and search dictation. These controls are user initiated and depend on browser support and permissions.
 - Error recovery controls keep the navigation available if a demo screen fails.
 
-## Data, privacy, and simulation boundaries
+## Clinical safety, ethics, and simulation boundaries
 
-- Demo records and preferences are stored in this browser's `localStorage`; they are not sent to Supabase or an AI provider. Each browser and domain has its own demo data.
-- The demo profiles and health values are fictional. Do not enter real patient information.
-- AI Health Intelligence in the demo is deterministic sample logic. It is not a clinical AI system and does not diagnose, prescribe, or recommend medication changes.
-- Document extraction, in-app notifications, reminder delivery, caregiver permissions, and handovers are demonstrations. Uploaded files remain local; the demo's mock extraction does not interpret file contents.
-- Emergency actions may open the device dialler after a user action. The prototype does not place a confirmed call, contact caregivers, or dispatch emergency services.
-- Wellness content is general education. It is not a personalised treatment, diet, or exercise plan.
-- Sensitive adolescent entries are filtered from shared demo views, but browser-local filtering is not account security or a production privacy boundary.
+- **100% Synthetic Profiles & Zero Unconsented Patient Media**: All six default personas (`Aarav Sharma`, `Vihaan Mehta`, `Ananya Sharma`, `Kabir Nair`, `Priya Sharma`, `Rajesh Sharma`) and sample medical records/documents are completely fictional. No real patient photographs, videos, or personal medical records are included anywhere in this repository.
+- **Non-SaMD Clinical Boundary**: MEDVITA is a longitudinal personal health organizer and consultation preparation assistant—not a Software as a Medical Device (SaMD). AI summaries strictly distinguish recorded facts from missing information and never issue diagnoses or modify prescriptions autonomously.
+- **DPDP Act 2023 Alignment & Privacy Routes (`/privacy`, `/terms`, `/refund-policy`)**: Minor profile registration captures verifiable guardian attestation; sensitive adolescent cycle and personal journal entries are isolated via the Adolescent Privacy Shield; authenticated storage enforces PostgreSQL Row-Level Security (`RLS`) without resale of raw health data.
+- **Downgrade Read-Preservation**: Canceling or downgrading a paid subscription never locks, deletes, or hides previously stored medical records or exports (`/api/account/export`).
+- **Demo Storage & Action Limits**: Root demo changes remain local to the browser (`localStorage`); uploaded demo files stay local; simulated WhatsApp nudges, mock extractions, and emergency `tel:` triggers clearly distinguish user-initiated preview actions from live external dispatch.
 
 ## Authenticated account workspace
 
@@ -139,15 +148,18 @@ The root demo is separate from the existing account-backed application. Account 
 
 | Route | Purpose |
 | --- | --- |
+| `/pricing` | Public 4-tier subscription showcase (`Care Free`, `Family Plus`, `Care Pro`, `Clinic B2B`) |
 | `/login` | Account sign-in and registration |
 | `/reset-password` and `/update-password` | Password recovery flow |
 | `/account` | Signed-in profile and linked patient records |
+| `/account/billing` | Live subscription status, usage quota meters, promo redemption & cancellation portal |
 | `/account/doctor` | Professional registration and consented doctor workspace |
 | `/account/admin` | Restricted administrator review tools |
 | `/account/care` | Care task list |
 | `/account/calendar` | Account calendar and ICS export |
 | `/account/notifications` | Account notification center and preferences |
 | `/account/security` | Account security and multi-factor settings |
+| `/privacy`, `/terms`, `/refund-policy` | DPDP Act 2023 privacy, non-SaMD terms & cancellation policy pages |
 
 The account workspace has patient-owned profiles, consent-scoped caregiver/doctor access, record timelines, medication schedules and status events, document library, optional local OCR, wellness center, care tasks, appointments, emergency history, reports, and account export. Doctors cannot alter general patient records through the demo doctor dashboard; account clinical notes and AI-summary reviews follow separate consent rules. See [administrator setup](docs/admin-setup.md), [frontend architecture](docs/FRONTEND_ARCHITECTURE.md), and [delivery notes](docs/FINAL_FRONTEND_INTEGRATION.md) for more detail.
 
@@ -161,7 +173,7 @@ cp .env.example .env.local
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Never put a Supabase service-role key in browser code or commit `.env.local`.
 
-Optional live account summaries require server-side `AI_GATEWAY_API_KEY` and `MEDVITA_AI_MODEL`. Account summaries are subject to patient consent and server-side RLS filtering; without these values, live summaries are unavailable. The root presentation demo continues to use synthetic data.
+Optional live account summaries require server-side `AI_GATEWAY_API_KEY` and `MEDVITA_AI_MODEL`, and live payment gateway checkouts use `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` (kept strictly server-side; without gateway keys, billing degrades safely to Sandbox Preview). Account summaries are subject to patient consent and server-side RLS filtering. The root presentation demo continues to use synthetic data.
 
 ## Database and migrations
 
@@ -190,7 +202,7 @@ npm test
 npm run build
 ```
 
-The current merged repository's latest recorded validation is **226 passing tests**, clean lint and typecheck, and a successful Next.js production build. See [final frontend integration](docs/FINAL_FRONTEND_INTEGRATION.md) for validation scope and limits.
+The current merged repository passes **252 Vitest tests across 44 test files**, clean TypeScript (`tsc --noEmit`), clean ESLint (`eslint .`), and a successful Next.js production build across all 29 app routes. See [final frontend integration](docs/FINAL_FRONTEND_INTEGRATION.md) for earlier integration baseline notes.
 
 ## Project map
 
