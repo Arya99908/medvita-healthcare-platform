@@ -18,7 +18,7 @@ import {
   dateLabel,
 } from "@/lib/demo/data";
 import { inRange } from "@/lib/demo/selectors";
-import { Panel, Badge, EntryList, Empty } from "./ui";
+import { DemoFilePreview, Panel, Badge, EntryList, Empty } from "./ui";
 import { Dialog } from "@/components/ui/dialog";
 
 export class DemoBoundary extends Component<
@@ -342,16 +342,11 @@ export function HistoryScreen({
             {attachment.notes || attachment.value || "No description recorded."}
           </p>
           {attachment.file && (
-            <iframe
-              className="document-preview"
-              title="History document preview"
-              sandbox={
-                attachment.mime === "application/pdf" &&
-                attachment.file.startsWith("data:application/pdf;")
-                  ? undefined
-                  : ""
-              }
-              src={attachment.file}
+            <DemoFilePreview
+              file={attachment.file}
+              mime={attachment.mime}
+              title={attachment.title}
+              notes={attachment.notes}
             />
           )}
           <button onClick={() => setAttachment(null)}>Close</button>

@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Medvita from "./medvita";
+import { DemoFilePreview } from "./ui";
 
 const destinations = [
   "Overview",
@@ -243,5 +244,43 @@ describe("live MedVita prototype controls", () => {
     await user.click(screen.getByRole("button", { name: /Launch Unlocked Family Workspace/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByText(/Family Plus \(1\/6 slots\)/)).toBeTruthy();
+  });
+
+  it("renders uploaded image, text, and PDF previews cleanly without CSP-blocked data iframes", () => {
+    const createObjectURL = vi.fn(() => "blob:http://localhost/demo-pdf");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { ...URL, createObjectURL, revokeObjectURL });
+
+    const { rerender, container } = render(
+      <DemoFilePreview
+        file="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        mime="image/png"
+        title="lab-scan.png"
+      />,
+    );
+    const img = screen.getByRole("img", { name: "Preview of lab-scan.png" }) as HTMLImageElement;
+    expect(img.src).toContain("data:image/png");
+    expect(container.querySelector("iframe")).toBeNull();
+
+    rerender(
+      <DemoFilePreview
+        file={`data:text/plain;base64,${btoa("Sample lab summary 112 mg/dL")}`}
+        mime="text/plain"
+        title="notes.txt"
+      />,
+    );
+    expect(screen.getByText("Sample lab summary 112 mg/dL")).toBeTruthy();
+    expect(container.querySelector("iframe")).toBeNull();
+
+    rerender(
+      <DemoFilePreview
+        file={`data:application/pdf;base64,${btoa("%PDF-1.4")}`}
+        mime="application/pdf"
+        title="report.pdf"
+      />,
+    );
+    const pdfFrame = screen.getByTitle("PDF preview of report.pdf") as HTMLIFrameElement;
+    expect(pdfFrame.src).toBe("blob:http://localhost/demo-pdf");
+    vi.unstubAllGlobals();
   });
 });

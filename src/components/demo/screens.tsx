@@ -30,7 +30,7 @@ import {
   ageLabel,
   medicationActive,
 } from "@/lib/demo/selectors";
-import { AddButton, Badge, EntryList, Panel, Empty } from "./ui";
+import { AddButton, Badge, DemoFilePreview, EntryList, Panel, Empty } from "./ui";
 import { LabPdfParserPanel } from "./shark-tank-panels";
 type Setter = Dispatch<SetStateAction<DemoData | null>>;
 export function CalendarScreen({
@@ -268,20 +268,13 @@ export function CalendarScreen({
                       d.id === selected.attachment ||
                       d.title === selected.attachment,
                   )!;
-                  return doc.file ? (
-                    <iframe
-                      className="document-preview"
-                      title="Attached document preview"
-                      sandbox={
-                        doc.mime === "application/pdf" &&
-                        doc.file.startsWith("data:application/pdf;")
-                          ? undefined
-                          : ""
-                      }
-                      src={doc.file}
+                  return (
+                    <DemoFilePreview
+                      file={doc.file}
+                      mime={doc.mime}
+                      title={doc.title}
+                      notes={doc.notes}
                     />
-                  ) : (
-                    <pre className="report">{doc.notes}</pre>
                   );
                 })()}
               </details>
@@ -483,21 +476,12 @@ export function DocumentsScreen({
           onOpenChange={() => setPreview(null)}
           title={preview.title}
         >
-          {preview.file ? (
-            <iframe
-              className="document-preview"
-              title="Local document preview"
-              sandbox={
-                preview.mime === "application/pdf" &&
-                preview.file.startsWith("data:application/pdf;")
-                  ? undefined
-                  : ""
-              }
-              src={preview.file}
-            />
-          ) : (
-            <pre className="report">{preview.notes}</pre>
-          )}
+          <DemoFilePreview
+            file={preview.file}
+            mime={preview.mime}
+            title={preview.title}
+            notes={preview.notes}
+          />
           {preview.extracted && (
             <>
               <h3>Manually reviewed demonstration fields</h3>

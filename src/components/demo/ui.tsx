@@ -1,6 +1,13 @@
 "use client";
 import { validDate, duplicateEvent } from "@/lib/demo/selectors";
-import { useState, useId, type ReactNode, type PointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useId,
+  type ReactNode,
+  type PointerEvent,
+} from "react";
 import { ArrowUpRight, Check, Plus, Trash2, Pencil, Eye } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -1181,4 +1188,104 @@ export function MoreButton({
       <ArrowUpRight size={16} />
     </button>
   );
+}
+
+function decodeTextDataUrl(dataUrl: string): string {
+  const comma = dataUrl.indexOf(",");
+  if (comma === -1) return dataUrl;
+  const meta = dataUrl.slice(0, comma);
+  const payload = dataUrl.slice(comma + 1);
+  try {
+    if (meta.includes(";base64")) {
+      const bin = atob(payload);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+    return decodeURIComponent(payload);
+  } catch {
+    return "Unable to decode plain-text preview. Use Download original to inspect this file.";
+  }
+}
+
+export function DemoFilePreview({
+  file,
+  mime,
+  title,
+  notes,
+}: {
+  file?: string;
+  mime?: string;
+  title: string;
+  notes?: string;
+}) {
+  const isImage = Boolean(
+    file && (mime?.startsWith("image/") || file.startsWith("data:image/")),
+  );
+  const isText = Boolean(
+    file && (mime === "text/plain" || file.startsWith("data:text/plain")),
+  );
+  const isPdf = Boolean(
+    file && (mime === "application/pdf" || file.startsWith("data:application/pdf")),
+  );
+
+  const decodedText = useMemo(
+    () => (file && isText ? decodeTextDataUrl(file) : null),
+    [file, isText],
+  );
+
+  const pdfBlobUrl = useMemo(() => {
+    if (!file || !isPdf || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+      return null;
+    }
+    try {
+      const comma = file.indexOf(",");
+      if (comma !== -1 && file.slice(0, comma).includes(";base64")) {
+        const bin = atob(file.slice(comma + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        return URL.createObjectURL(blob);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, [file, isPdf]);
+
+  useEffect(() => {
+    return () => {
+      if (pdfBlobUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+        URL.revokeObjectURL(pdfBlobUrl);
+      }
+    };
+  }, [pdfBlobUrl]);
+
+  if (!file) {
+    return <pre className="report">{notes || "No description recorded."}</pre>;
+  }
+  if (isImage) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className="document-preview document-preview-image"
+        src={file}
+        alt={`Preview of ${title}`}
+      />
+    );
+  }
+  if (decodedText !== null) {
+    return <pre className="report document-preview-text">{decodedText}</pre>;
+  }
+  if (isPdf) {
+    return pdfBlobUrl ? (
+      <iframe
+        className="document-preview"
+        title={`PDF preview of ${title}`}
+        src={pdfBlobUrl}
+      />
+    ) : (
+      <p className="muted">PDF preview ready via Download original below.</p>
+    );
+  }
+  return <pre className="report">{notes || "Unsupported preview format."}</pre>;
 }
