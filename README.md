@@ -71,15 +71,15 @@ Detailed financial projections, market breakdowns, and competitor tables are ava
 
 ## Pitch Presentation Deck (MEDTANK 2026 · SCI-MTK-002)
 
-The complete competition slide deck is stored at [`docs/MEDVITA_SCI-MTK-002.pptx`](docs/MEDVITA_SCI-MTK-002.pptx) (`44` slides total: `15` main stage slides + `29` hidden Q&A appendix exhibits `A01–A29`, plus an embedded `4`-minute Dark-Mode product walkthrough video on Slide 5).
+The complete competition slide deck is stored at [`docs/MEDVITA_SCI-MTK-002.pptx`](docs/MEDVITA_SCI-MTK-002.pptx) (`63` slides total: `26` visible main pitch slides + `37` hidden Q&A and offline/video appendix slides `27–63`).
 
 | Slide Group | Coverage |
 | :--- | :--- |
-| **Slides 01 – 04** | Household medication accountability hook (*"Did Dad take his tablet?"*), outpatient gap backed by ICMR-INDIAB (2023), 5-step connected routine (`Record → Organise → Analyse → Coordinate → Prepare`) across 22 modules and 6 fictional profiles, and competitor comparison |
-| **Slide 05** | Embedded `04:00` (`1920×1080`) Dark-Mode prototype demonstration film walking through onboarding, child/adolescent privacy, adult BP tracking, eldercare hydration, Lab PDF Auto-Parser, 4-slot medications, caregiver WhatsApp digests, AI visit prep, Doctor QR passes, and emergency assistance |
-| **Slides 06 – 11** | Indian household funnel (`3.37 Cr → 14.4L → 34,669` Year-3 paying households), conditional Indonesia post-pilot research, `₹1,999/yr` (`₹5.48/day`) family pricing, 10-clinic acquisition funnel, unit contribution (`₹1,540/yr`, ~5-month unit payback vs. Month-30 operating breakeven), and 3-year operating forecast (`₹412.94L` revenue / `₹20.34L` Year-3 operating profit vs. `-₹56.34L` downside sensitivity) |
-| **Slides 12 – 15** | Proposed `90`-day 5-clinic feasibility study across `100` consenting adult households, consent & DPDP / CDSCO / ABDM pre-launch guardrails, `₹1 Cr` milestone-gated 18-month seed allocation, and closing caregiver handover summary |
-| **Slides 16 – 44 (`A01–A29`)** | Quick-jump jury Q&A exhibits: 22-module working vs. simulated status matrix, video profile checkpoints, detailed competitor matrix, financial sensitivity tables, pilot safety stops, regulatory checklist, 4-screen offline demonstration backup, and research bibliography |
+| **Slides 01 – 03** | Title & positioning (*"A unified, coordinated healthcare companion"*), remote family monitoring problem statement, and age-adaptive household architecture |
+| **Slides 04 – 17** | Full module-by-module product walkthrough across Overview Dashboard, My Health Profile, Child Health, Adolescent Health & Privacy, Adult Care, Elderly Care, Health Log & Medical History, Medical Documents & Medications, AI Health Intelligence, Wellness & Medical Calendar, Caregiver Management, Doctor Dashboard & Hospital Records, Emergency Assistance, and Analytics, Notifications & Settings |
+| **Slides 18 – 19** | Household pricing (`Care Free ₹0`, `Family Plus ₹1,999/yr` at `₹5.48/day` for `6` profiles, `Care Pro`, `Clinic B2B`) and simulated Account Setup + Checkout preview |
+| **Slides 20 – 26** | Market potential, Indian household funnel (`33.7 Cr` base), `1,00,000` subscriptions illustration (`₹19.99 Cr`), Year-3 profitability (`34,669` paying families), prospectus vs. base-case forecast comparison, proposed `90`-day 100-household feasibility pilot & trust requirements, and closing summary |
+| **Slides 27 – 63** | Hidden Q&A backup & offline exhibits: embedded `04:00` walkthrough film (`Slide 27`), India-vs-Indonesia expansion criteria, clinic conversion funnel, unit payback & 3-year cash sensitivity, `₹1 Cr` seed allocation, 22-module working-vs-simulated evidence matrix, DPDP/CDSCO/ABDM regulatory review checklist, offline backup screens, and research citations |
 
 ---
 
