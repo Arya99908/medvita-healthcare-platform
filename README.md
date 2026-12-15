@@ -6,6 +6,7 @@ MEDVITA is a family healthcare coordination platform built with Next.js and Supa
 
 - **Live deployment:** [medvita-healthcare-platform.vercel.app](https://medvita-healthcare-platform.vercel.app)
 - **Plans & pricing:** [medvita-healthcare-platform.vercel.app/pricing](https://medvita-healthcare-platform.vercel.app/pricing)
+- **Pitch presentation deck (PPTX):** [`docs/MEDVITA_SCI-MTK-002.pptx`](docs/MEDVITA_SCI-MTK-002.pptx)
 - **Market prospectus (PDF):** [`docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf`](docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf)
 - **Compliance pages:** [`/privacy`](https://medvita-healthcare-platform.vercel.app/privacy) | [`/terms`](https://medvita-healthcare-platform.vercel.app/terms) | [`/refund-policy`](https://medvita-healthcare-platform.vercel.app/refund-policy)
 
@@ -61,6 +62,20 @@ Detailed financial projections, market breakdowns, and competitor tables are ava
 - **Serverless variable cost (target COGS):** Bounded Next.js, Supabase Postgres, and gated OCR/AI calls target ~₹20–₹35 per family per month (>75–85% gross margin target at scale).
 - **Acquisition & retention targets:** Clinic QR pass onboarding targets a blended CAC of ₹400–₹700, paired with recurring chronic care and pediatric vaccination schedules targeting 75–85% annual retention (3+ year expected lifetime, LTV:CAC >= 6x–8x, <4 month payback target).
 - **Illustrative 36-month milestone:** 100,000 paying Family Plus households at ₹1,999/year represents ~₹20 Cr (~$2.4M) ARR before Clinic B2B and opt-in partner revenue.
+
+---
+
+## Pitch Presentation Deck (MEDTANK 2026 · SCI-MTK-002)
+
+The complete competition slide deck is stored at [`docs/MEDVITA_SCI-MTK-002.pptx`](docs/MEDVITA_SCI-MTK-002.pptx) (`44` slides total: `15` main stage slides + `29` hidden Q&A appendix exhibits `A01–A29`, plus an embedded `4`-minute Dark-Mode product walkthrough video on Slide 5).
+
+| Slide Group | Coverage |
+| :--- | :--- |
+| **Slides 01 – 04** | Household medication accountability hook (*"Did Dad take his tablet?"*), outpatient gap backed by ICMR-INDIAB (2023), 5-step connected routine (`Record → Organise → Analyse → Coordinate → Prepare`) across 22 modules and 6 fictional profiles, and competitor comparison |
+| **Slide 05** | Embedded `04:00` (`1920×1080`) Dark-Mode prototype demonstration film walking through onboarding, child/adolescent privacy, adult BP tracking, eldercare hydration, Lab PDF Auto-Parser, 4-slot medications, caregiver WhatsApp digests, AI visit prep, Doctor QR passes, and emergency assistance |
+| **Slides 06 – 11** | Indian household funnel (`3.37 Cr → 14.4L → 34,669` Year-3 paying households), conditional Indonesia post-pilot research, `₹1,999/yr` (`₹5.48/day`) family pricing, 10-clinic acquisition funnel, unit contribution (`₹1,540/yr`, ~5-month unit payback vs. Month-30 operating breakeven), and 3-year operating forecast (`₹412.94L` revenue / `₹20.34L` Year-3 operating profit vs. `-₹56.34L` downside sensitivity) |
+| **Slides 12 – 15** | Proposed `90`-day 5-clinic feasibility study across `100` consenting adult households, consent & DPDP / CDSCO / ABDM pre-launch guardrails, `₹1 Cr` milestone-gated 18-month seed allocation, and closing caregiver handover summary |
+| **Slides 16 – 44 (`A01–A29`)** | Quick-jump jury Q&A exhibits: 22-module working vs. simulated status matrix, video profile checkpoints, detailed competitor matrix, financial sensitivity tables, pilot safety stops, regulatory checklist, 4-screen offline demonstration backup, and research bibliography |
 
 ---
 
@@ -185,7 +200,7 @@ src/lib/demo/             Synthetic life-stage profiles, selectors, date utiliti
 src/lib/security/         Input/filename sanitization and security utilities
 supabase/migrations/      PostgreSQL schema, RLS policies, billing tables, and promo codes
 supabase/tests/           pgTAP Row-Level Security test suites
-docs/                     Market & Revenue Prospectus PDF, architecture overview, and admin setup guide
+docs/                     Pitch presentation deck (PPTX), Market & Revenue Prospectus PDF, architecture overview, and admin setup guide
 tests/                    Cross-module integration and regression tests
 ```
 
