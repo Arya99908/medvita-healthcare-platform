@@ -62,6 +62,16 @@ describe("live MedVita prototype controls", () => {
     }
   });
 
+  it("links the overview to the PowerPoint demo video", async () => {
+    render(<Medvita />);
+    await screen.findByRole("heading", { name: "Your health, at a glance" });
+
+    const videoLink = screen.getByRole("link", { name: "Watch PowerPoint demo" });
+    expect(videoLink.getAttribute("href")).toBe("/MEDVITA_SCI-MTK-002_PowerPoint_Demo.mp4");
+    expect(videoLink.getAttribute("target")).toBe("_blank");
+    expect(videoLink.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
   it("switches family profiles and responds to theme, chart-range, search, and emergency controls", async () => {
     const user = userEvent.setup();
     render(<Medvita />);

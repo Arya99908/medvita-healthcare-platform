@@ -983,6 +983,15 @@ export default function Medvita() {
                 Explore health insights
                 <ArrowRight size={16} />
               </button>
+              <a
+                className="button"
+                href="/MEDVITA_SCI-MTK-002_PowerPoint_Demo.mp4"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Play size={16} />
+                Watch PowerPoint demo
+              </a>
               <div className="care-circle-preview">
                 <span className="care-circle-avatars">
                   {data.patients.map((x) => (
