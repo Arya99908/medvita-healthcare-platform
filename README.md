@@ -10,6 +10,10 @@ MEDVITA is a family healthcare coordination platform built with Next.js and Supa
 - **Market prospectus (PDF):** [`docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf`](docs/MEDVITA-Shark-Tank-Market-and-Revenue-Prospectus.pdf)
 - **Compliance pages:** [`/privacy`](https://medvita-healthcare-platform.vercel.app/privacy) | [`/terms`](https://medvita-healthcare-platform.vercel.app/terms) | [`/refund-policy`](https://medvita-healthcare-platform.vercel.app/refund-policy)
 
+## Demo Video
+
+Watch the [MEDVITA SCI-MTK-002 PowerPoint demo](https://medvita-healthcare-platform.vercel.app/MEDVITA_SCI-MTK-002_PowerPoint_Demo.mp4). The MP4 is also stored in the repository at [`public/MEDVITA_SCI-MTK-002_PowerPoint_Demo.mp4`](public/MEDVITA_SCI-MTK-002_PowerPoint_Demo.mp4).
+
 ---
 
 ## Problem Statement
